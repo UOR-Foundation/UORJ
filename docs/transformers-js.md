@@ -170,6 +170,45 @@ Lifting every pure function of transformers.js would still leave the
 transformer unmodelled: weights, attention and sampling over logits run in
 ONNX Runtime. What a lift does give is the code around it, checked: shapes,
 padding, windowing, pre- and post-processing, decoding rules, structured
-output parsing. The tokenizer and template packages are likely the better next
-targets, since tokenizing is computation over strings; they have not been
-measured here.
+output parsing. The tokenizer and template packages were measured next; see below.
+
+## The packages it depends on
+
+Measured 2026-12-11 with the same commands, on
+[huggingface/tokenizers.js](https://github.com/huggingface/tokenizers.js) at
+f17e6f1 (Apache-2.0) and `packages/jinja` of
+[huggingface/huggingface.js](https://github.com/huggingface/huggingface.js) at
+fcbdc98 (MIT).
+
+| Package | Files | Lines | Functions | Lifted | Residue | Foreign | Effect |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `@huggingface/tokenizers` | 73 | 5,228 | 226 | 2 | 222 | 0 | 2 |
+| `@huggingface/jinja` | 7 | 4,573 | 258 | 4 | 252 | 0 | 2 |
+
+The six lifts are `is_ascii_letter` and `is_chinese_char` of the tokenizer,
+and `isInteger`, `isWhitespace`, `isWord` and `isSpecialMacroArgument` of the
+template engine, kernel-checked against Node on 72 sampled inputs (24 and 48).
+
+UORJ lifts no more of them today than of the main package. What differs is
+what stands in the way. In the main package 463 of 1,529 functions are effect
+or foreign rows, which stay boundaries. Here 4 of 484 are. Nearly everything
+is residue: inside the language, and stopped by a construct the lift does not
+read yet.
+
+| Tokenizer | Templates | First cause |
+| --- | --- | --- |
+| 122 | 87 | class state: `this`, constructors, accessors |
+| 50 | 126 | a nested function or callback |
+| 9 | 26 | an object or class instance parameter |
+| 9 | 5 | an array |
+| 8 | 2 | a regular expression |
+
+Neither package awaits anything, and neither holds a float beyond two
+functions of the tokenizer. So the build order for them is class state as
+records first, then arrays, loops and callbacks, then regular expressions.
+Binary64 can wait.
+
+This measurement also found a defect in UORJ: an import through a `tsconfig`
+path alias (`@utils/core`) was counted as a foreign package, 63 functions of
+the tokenizer. A bare import is now foreign only when the nearest
+`package.json` declares it.
