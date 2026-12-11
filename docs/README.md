@@ -1,9 +1,9 @@
 # Architecture owner register
 
-This repository's architecture-owner map. Link accepted decisions and
-revision-bound contracts here, never grant approvals through index prose.
+This is the sole architecture owner register referenced by [ARCHITECTURE_INDEX.md](../ARCHITECTURE_INDEX.md). The source map below is an observed inventory, not an approved architectural change or an owner appointment.
 
-## Architecture owner register
+| Scope | Canonical page | Status | Accountable owner |
+| --- | --- | --- | --- |
+| Language lift, routing and model evidence | [Architecture source map](architecture/language-lift.md) | Existing implementation mapped; owner acceptance pending | NOT_ESTABLISHED |
 
-No owner pages are registered yet. Coverage is NOT_ESTABLISHED until
-scoped owners are added and their design accepted.
+Preserve the [product model](../model/), [generated conformance](../CONFORMANCE.md), and [verification](../VERIFICATION.md) boundaries. Record authenticated decisions and revalidate changes to scope or ownership.
