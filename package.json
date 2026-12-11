@@ -1,5 +1,5 @@
 {
-  "name": "uojs",
+  "name": "uorj",
   "version": "0.1.0",
   "description": "Lift JavaScript into a source-linked Prism model: route, admit or refuse.",
   "type": "module",
@@ -9,10 +9,10 @@
     "node": ">=22"
   },
   "bin": {
-    "uojs": "./src/uojs/cli.mjs"
+    "uorj": "./src/uorj/cli.mjs"
   },
   "scripts": {
-    "model": "node src/uojs/cli.mjs model",
+    "model": "node src/uorj/cli.mjs model",
     "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {

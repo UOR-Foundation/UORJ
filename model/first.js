@@ -1,6 +1,6 @@
 // model/first.js --- the first JavaScript UORJ lifts: plain functions written for this repository.
 //
-// `node src/uojs/cli.mjs model` lifts this file into app/src/Lifted.lex.tex (UJ-09). Each function the lift admits
+// `node src/uorj/cli.mjs model` lifts this file into app/src/Lifted.lex.tex (UJ-09). Each function the lift admits
 // is held to Node's own answers; each one it refuses is a row of frontier.toml with the construct that stopped it.
 // The last five are here to be refused: one for each of the first things real JavaScript needs next.
 

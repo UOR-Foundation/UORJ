@@ -34,7 +34,7 @@ with no violation.
 ## UORJ's own planted defects
 
 Each was applied to this repository and run with `npx prism-code@0.11.14 check
---json`. Restored by `node src/uojs/cli.mjs model`, the same command exits 0
+--json`. Restored by `node src/uorj/cli.mjs model`, the same command exits 0
 with 117 of 117 theorems proved.
 
 | Rule | Planted defect | Refused with |

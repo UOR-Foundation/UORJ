@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import * as routes from '../src/uojs/routes.mjs';
+import * as routes from '../src/uorj/routes.mjs';
 
 const { routes: table, requests } = routes.load();
 const model = fs.readFileSync(path.join(routes.ROOT, 'app/src/Routes.lex.tex'), 'utf8');

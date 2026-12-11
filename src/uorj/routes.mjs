@@ -12,7 +12,7 @@ const bytes = (text) => Buffer.from(text, 'utf8');
 
 export function load(file = path.join(ROOT, 'model', 'routes.toml')) {
   const data = parse(fs.readFileSync(file, 'utf8'));
-  if (data.spec !== 'uojs/routes/1') throw new Error('model/routes.toml: spec is not uojs/routes/1');
+  if (data.spec !== 'uorj/routes/1') throw new Error('model/routes.toml: spec is not uorj/routes/1');
   return { routes: data.route, requests: data.vector.map(vectorRequest) };
 }
 

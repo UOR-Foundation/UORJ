@@ -1,7 +1,7 @@
 spec = "lexlean/project/1"
-name = "prism-uojs"
+name = "prism-uorj"
 language = "1.2"
-module_prefix = "PrismUojs"
+module_prefix = "PrismUorj"
 source_roots = ["src"]
 entrypoints = ["src/App.lex.tex"]
 build_root = ".lexlean"

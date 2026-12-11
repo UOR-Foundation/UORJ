@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { liftTree, render } from '../src/uojs/lift.mjs';
-import { frontier } from '../src/uojs/register.mjs';
-import { ROOT } from '../src/uojs/routes.mjs';
+import { liftTree, render } from '../src/uorj/lift.mjs';
+import { frontier } from '../src/uorj/register.mjs';
+import { ROOT } from '../src/uorj/routes.mjs';
 
 const { rows, fns } = liftTree(path.join(ROOT, 'model/first.js'));
 const row = (name) => rows.find((r) => r.function === `first.js::${name}`);

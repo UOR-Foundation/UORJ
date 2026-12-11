@@ -2,7 +2,7 @@
 // independent implementation gave for the same bytes (byte i is i mod 251).
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { blake3Hex } from '../src/uojs/blake3.mjs';
+import { blake3Hex } from '../src/uorj/blake3.mjs';
 
 test('published answers', () => {
   assert.equal(blake3Hex(''), 'af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262');

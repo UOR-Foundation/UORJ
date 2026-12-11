@@ -22,7 +22,7 @@ export function frontier(rows, source) {
   const stops = tally(rows.filter((r) => r.kind !== 'lifted').map((r) => cause(r).join('\u0000')));
   const reasons = tally(rows.filter((r) => r.kind === 'residue').map((r) => r.reason));
   const top = rows.filter((r) => r.top);
-  const out = [`# The lift register, written by uojs from ${source}: every function by the`,
+  const out = [`# The lift register, written by uorj from ${source}: every function by the`,
     '# kappa of its question (module path, qualified name, parameter types and its',
     "# syntax tree). A lifted kappa is a claim Lean's kernel checked against Node's",
     '# answers; a later run that decides it unlifted is a regression. [lift] counts',
@@ -32,7 +32,7 @@ export function frontier(rows, source) {
     `# are residue, ${n('foreign')} foreign and ${n('effect')} effect rows. ${top.length} of the ${rows.length} are`,
     '# declared by a module or a top-level class; the rest are nested.', '# Residue by cause:',
     ...[...reasons].sort((a, b) => byName(a[0], b[0])).map(([k, v]) => `#   ${k}: ${v}`),
-    '', 'spec = "uojs/register/1"', '', '[lift]', `functions = ${rows.length}`, `declared = ${top.length}`,
+    '', 'spec = "uorj/register/1"', '', '[lift]', `functions = ${rows.length}`, `declared = ${top.length}`,
     ...['lifted', 'residue', 'foreign', 'effect'].map((k) => `${k} = ${n(k)}`)];
   for (const [key, count] of [...stops].sort((a, b) => b[1] - a[1] || byName(a[0], b[0]))) {
     const [c, detail] = key.split('\u0000');

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// uojs: route, lift and register.
+// uorj: route, lift and register.
 //
-//   uojs route              answer one request read from stdin, as the model does
-//   uojs lift PATH [OUT]    lift every function under PATH; write OUT/Lifted.lex.tex and OUT/frontier.toml
-//   uojs census PATH        count, for every function under PATH, each family of construct it holds
-//   uojs model              write UORJ's own model in app/src from model/routes.toml and model/first.js
+//   uorj route              answer one request read from stdin, as the model does
+//   uorj lift PATH [OUT]    lift every function under PATH; write OUT/Lifted.lex.tex and OUT/frontier.toml
+//   uorj census PATH        count, for every function under PATH, each family of construct it holds
+//   uorj model              write UORJ's own model in app/src from model/routes.toml and model/first.js
 import fs from 'node:fs';
 import path from 'node:path';
 import { census, liftTree, render } from './lift.mjs';
@@ -12,7 +12,7 @@ import { frontier } from './register.mjs';
 import * as routes from './routes.mjs';
 
 const { ROOT } = routes;
-const USAGE = 'uojs route | lift PATH [OUT] | census PATH | model';
+const USAGE = 'uorj route | lift PATH [OUT] | census PATH | model';
 
 function write(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true });

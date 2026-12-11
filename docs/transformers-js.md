@@ -6,8 +6,8 @@ this repository. To repeat it:
 
 ```sh
 git clone --depth 1 https://github.com/huggingface/transformers.js
-node src/uojs/cli.mjs lift   transformers.js/packages/transformers/src out
-node src/uojs/cli.mjs census transformers.js/packages/transformers/src
+node src/uorj/cli.mjs lift   transformers.js/packages/transformers/src out
+node src/uorj/cli.mjs census transformers.js/packages/transformers/src
 ```
 
 ## The answer

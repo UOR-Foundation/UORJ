@@ -10,10 +10,10 @@
 # * the LexLean model `app/src/Routes.lex.tex`, UORJ's own Prism application,
 #   whose acceptance vectors (below, `[[vector]]`) `prism-code build` replays
 #   and whose theorems prove the table total and ambiguity refused;
-# * the JavaScript router `src/uojs/routes.mjs`, whose conformance test
+# * the JavaScript router `src/uorj/routes.mjs`, whose conformance test
 #   (`tests/routes.test.mjs`) replays the same vectors.
 #
-# `node src/uojs/cli.mjs model` writes the model and its vectors from this
+# `node src/uorj/cli.mjs model` writes the model and its vectors from this
 # file, so the two cannot drift: the test refuses a model that is not that
 # generation byte for byte.
 #
@@ -36,7 +36,7 @@
 #
 # `facet` is one of: arch, features, behavior, design, sec, qual, release.
 
-spec = "uojs/routes/1"
+spec = "uorj/routes/1"
 
 [[route]]
 id = "UJ-R01"

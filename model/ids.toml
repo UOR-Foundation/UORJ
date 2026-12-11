@@ -35,7 +35,7 @@ spec = "template/2"
 # The UJ rows are UORJ's own Prism model in app/: the route table of
 # model/routes.toml, every refusal it answers, the runtime models of
 # JavaScript's numbers and strings, and the lift of model/first.js.
-# `node src/uojs/cli.mjs model` writes the model from model/routes.toml and
+# `node src/uorj/cli.mjs model` writes the model from model/routes.toml and
 # model/first.js, and writes the theorems of UJ-09 below, which grow with the
 # lift; every other line of this file is authored.
 

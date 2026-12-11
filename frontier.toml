@@ -1,4 +1,4 @@
-# The lift register, written by uojs from first.js: every function by the
+# The lift register, written by uorj from first.js: every function by the
 # kappa of its question (module path, qualified name, parameter types and its
 # syntax tree). A lifted kappa is a claim Lean's kernel checked against Node's
 # answers; a later run that decides it unlifted is a regression. [lift] counts
@@ -14,7 +14,7 @@
 #   loop: 1
 #   untyped: 1
 
-spec = "uojs/register/1"
+spec = "uorj/register/1"
 
 [lift]
 functions = 13
