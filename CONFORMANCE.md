@@ -20,7 +20,7 @@ The three honesty levels (R2):
 
 | ID | Level | Statement | Evidence |
 | --- | --- | --- | --- |
-| `UJ-01` | `build` | UOJS's application answers every JavaScript fact kind of model/routes.toml with its route, its Prism record and its facet | `App.answers_with_the_route_table`, `Routes.answers_vector_1`, `Routes.answers_vector_2`, `Routes.answers_vector_3` |
+| `UJ-01` | `build` | UORJ's application answers every JavaScript fact kind of model/routes.toml with its route, its Prism record and its facet | `App.answers_with_the_route_table`, `Routes.answers_vector_1`, `Routes.answers_vector_2`, `Routes.answers_vector_3` |
 | `UJ-02` | `build` | The route table is total and unambiguous: every fact kind routes to its own row, every row's index is its position, and any two kinds naming different routes are refused as ambiguous, over the whole table | `Routes.every_fact_routes_home`, `Routes.route_indexes_are_positions`, `Routes.every_pair_of_routes_is_refused_as_ambiguous` |
 | `UJ-03` | `build` | An empty request is refused | `Routes.answers_vector_4`, refuses with `error empty` |
 | `UJ-04` | `build` | A request with a blank line is refused | `Routes.answers_vector_5`, refuses with `error blank-fact` |

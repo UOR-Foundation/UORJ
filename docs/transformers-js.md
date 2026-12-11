@@ -1,7 +1,7 @@
 # Lifting transformers.js: what was measured, and what to build
 
 Measured 2026-12-11 on [huggingface/transformers.js](https://github.com/huggingface/transformers.js)
-at commit 236636f (Apache-2.0), with UOJS 0.1.0. Nothing of its source is in
+at commit 236636f (Apache-2.0), with UORJ 0.1.0. Nothing of its source is in
 this repository. To repeat it:
 
 ```sh
@@ -12,7 +12,7 @@ node src/uojs/cli.mjs census transformers.js/packages/transformers/src
 
 ## The answer
 
-UOJS lifts 6 of the monorepo's 1,821 functions today, and none of the 1,529 in
+UORJ lifts 6 of the monorepo's 1,821 functions today, and none of the 1,529 in
 the main package. "Seamless lifting" of transformers.js can honestly mean
 this: one command gives every function exactly one row, the plain computation
 becomes LexLean models held to Node, and the rest is a declared boundary. It
@@ -144,7 +144,7 @@ or annotated by hand.
 **Take binary64 from UOThree, not a second copy.** UOThree's `Float.lex.tex`
 is IEEE 754 arithmetic over bit patterns in whole numbers: `+ - * /`, `sqrt`,
 `floor`, `abs`, `min`, `max` and the comparisons, tested against the machine
-on about 520,000 cases. UOJS 0.1.0 stops short of it on purpose: `JsNum` is an
+on about 520,000 cases. UORJ 0.1.0 stops short of it on purpose: `JsNum` is an
 exact integer and the lift refuses the rest. The next version should make
 that Float model the one number model of both repositories.
 
@@ -155,8 +155,8 @@ the host. Only functions the lift already read as free of effects are run.
 **Trade-offs.**
 
 - typescript is a 23 MB dependency and its tree is not ESTree. UOThree's
-  rules lifter and UOJS therefore share models, not parser code.
-- JSDoc types are not checked by anything at run time. UOJS treats them as a
+  rules lifter and UORJ therefore share models, not parser code.
+- JSDoc types are not checked by anything at run time. UORJ treats them as a
   hypothesis: a function whose Node answer has another type is refused.
 - An integer `JsNum` is wrong above 2^53 - 1, where JavaScript rounds. That
   is declared on each row, and goes away with binary64.

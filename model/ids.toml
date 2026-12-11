@@ -32,7 +32,7 @@
 
 spec = "template/2"
 
-# The UJ rows are UOJS's own Prism model in app/: the route table of
+# The UJ rows are UORJ's own Prism model in app/: the route table of
 # model/routes.toml, every refusal it answers, the runtime models of
 # JavaScript's numbers and strings, and the lift of model/first.js.
 # `node src/uojs/cli.mjs model` writes the model from model/routes.toml and
@@ -43,7 +43,7 @@ spec = "template/2"
 id = "UJ-01"
 level = "build"
 suite = "routes"
-statement = "UOJS's application answers every JavaScript fact kind of model/routes.toml with its route, its Prism record and its facet"
+statement = "UORJ's application answers every JavaScript fact kind of model/routes.toml with its route, its Prism record and its facet"
 theorems = ["App.answers_with_the_route_table", "Routes.answers_vector_1", "Routes.answers_vector_2", "Routes.answers_vector_3"]
 
 [[id]]

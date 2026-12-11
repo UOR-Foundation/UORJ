@@ -1,8 +1,8 @@
-# UOJS
+# UORJ
 
 Understand what your JavaScript does, and what has actually been checked.
 
-UOJS is to JavaScript and TypeScript what
+UORJ is to JavaScript and TypeScript what
 [UORust](https://github.com/UOR-Foundation/UORust) is to Rust and
 [UOPython](https://github.com/UOR-Foundation/UOPython) is to Python. It reads a
 JavaScript project and turns it into a source-linked
@@ -15,7 +15,7 @@ JavaScript project and turns it into a source-linked
 - Everything else is recorded, with the construct that stopped it, in
   `frontier.toml`, the work queue.
 
-> **Important limit:** UOJS does not prove JavaScript programs correct. A
+> **Important limit:** UORJ does not prove JavaScript programs correct. A
 > lifted function is held to Node on sampled inputs, boundaries first. That is
 > differential evidence that Lean's kernel checks, not a proof for every
 > input. The lifter itself is JavaScript and is tested, not proved.
@@ -44,7 +44,7 @@ npm test
 | Part | Path | What it is |
 | --- | --- | --- |
 | Route table | `model/routes.toml` | 32 kinds of JavaScript fact, each to one Prism record and facet, plus the vectors. The one source both sides read. |
-| Route model | `app/src/Routes.lex.tex` | The table as UOJS's own Prism app, written by `uojs model`. Its theorems prove the table total and every pair of routes refused as ambiguous. |
+| Route model | `app/src/Routes.lex.tex` | The table as UORJ's own Prism app, written by `uojs model`. Its theorems prove the table total and every pair of routes refused as ambiguous. |
 | JavaScript router | `src/uojs/routes.mjs` | The same router in JavaScript. `tests/routes.test.mjs` holds it to the model byte for byte. |
 | Lift | `src/uojs/lift.mjs` | TypeScript's syntax tree and checker to LexLean: number, string and boolean values. |
 | Runtime models | `app/src/JsNum.lex.tex`, `JsStr.lex.tex` | JavaScript's safe integers (remainder with the dividend's sign, negative zero as zero) and strings as UTF-16 code units (length, order by code unit, `trim` over ECMAScript's white space, the text of a number), each held to Node (`UJ-10`). |

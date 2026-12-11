@@ -1,4 +1,4 @@
-# model/routes.toml --- UOJS's route table, the single source both sides read.
+# model/routes.toml --- UORJ's route table, the single source both sides read.
 #
 # A route maps one kind of JavaScript fact, which the ingest stage reads from a
 # JavaScript or TypeScript project (package.json, the lockfile, the syntax tree
@@ -7,7 +7,7 @@
 #
 # Two implementations of this table must agree byte for byte:
 #
-# * the LexLean model `app/src/Routes.lex.tex`, UOJS's own Prism application,
+# * the LexLean model `app/src/Routes.lex.tex`, UORJ's own Prism application,
 #   whose acceptance vectors (below, `[[vector]]`) `prism-code build` replays
 #   and whose theorems prove the table total and ambiguity refused;
 # * the JavaScript router `src/uojs/routes.mjs`, whose conformance test

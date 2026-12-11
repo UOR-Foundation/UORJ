@@ -4,7 +4,7 @@
 //   uojs route              answer one request read from stdin, as the model does
 //   uojs lift PATH [OUT]    lift every function under PATH; write OUT/Lifted.lex.tex and OUT/frontier.toml
 //   uojs census PATH        count, for every function under PATH, each family of construct it holds
-//   uojs model              write UOJS's own model in app/src from model/routes.toml and model/first.js
+//   uojs model              write UORJ's own model in app/src from model/routes.toml and model/first.js
 import fs from 'node:fs';
 import path from 'node:path';
 import { census, liftTree, render } from './lift.mjs';

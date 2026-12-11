@@ -1,10 +1,10 @@
 Feature: routes
 
-  UOJS's route table: each kind of JavaScript fact to the one Prism record and
+  UORJ's route table: each kind of JavaScript fact to the one Prism record and
   facet it becomes, and every request it refuses, with the exact refusal.
 
   @UJ-01 @build
-  Scenario: UOJS's application answers every JavaScript fact kind of model/routes.toml with its route, its Prism record and its facet
+  Scenario: UORJ's application answers every JavaScript fact kind of model/routes.toml with its route, its Prism record and its facet
     Given the model in app/src/Routes.lex.tex, written from model/routes.toml
     When prism-code check has Lean's kernel prove Routes.answers_vector_1
     Then the request function-body is answered route UJ-R13, fact function-body, record LexLean.definition, facet behavior

@@ -31,7 +31,7 @@ with no violation.
 | policy | a line added to `AGENTS.md` | `contract.policy-drift` |
 | contract | the register's spec is `template/3` | `contract.spec` |
 
-## UOJS's own planted defects
+## UORJ's own planted defects
 
 Each was applied to this repository and run with `npx prism-code@0.11.14 check
 --json`. Restored by `node src/uojs/cli.mjs model`, the same command exits 0
@@ -44,7 +44,7 @@ with 117 of 117 theorems proved.
 
 ### A defect the first sampler did not catch
 
-The same swapped `clamp` was planted first against the sampler UOJS inherited
+The same swapped `clamp` was planted first against the sampler UORJ inherited
 from UOPython: 8 vectors, 4 of them with every parameter equal. `check` exited
 0 with 85 of 85 theorems proved. No vector had `value` strictly between `low`
 and `high`, or above `high`, so the wrong definition answered all 8 as Node
