@@ -1,4 +1,11 @@
+<picture>
+  <source srcset="assets/readme-banner.webp" type="image/webp">
+  <img src="assets/readme-banner.png" alt="UORJ: JavaScript & TypeScript to LexLean, with the UOR Foundation prism emblem and spectrum.">
+</picture>
+
 # UORJ
+
+A JavaScript reviewer needs to distinguish modeled behavior, runtime-dependent semantics, and effects the model refuses.
 
 Understand what your JavaScript does, and what has actually been checked.
 
@@ -27,7 +34,21 @@ JavaScript project and turns it into a source-linked
 > (at most 2^53 - 1 in size); each lifted row that computes with numbers says
 > so in `frontier.toml`.
 
+[Try it](#try-it) · [What it contains](#what-it-contains) · [The route table](#the-route-table) · [The lift](#the-lift) · [Prism template](#prism-template) · [Repository layout](#repository-layout)
+
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT) [![Verification scope](https://img.shields.io/badge/evidence-verification-718096)](VERIFICATION.md)
+
 ## Try it
+
+From a source checkout, first exercise the route-only path (Node 22 or later):
+
+```sh
+node --test tests/routes.test.mjs
+```
+
+Expected: three passing route parity tests. Observed on Node 24, without the TypeScript dependency. Full lift and kernel qualification NOT_RUN.
+
+The following full workflow is source-checkout guidance, not a published-package or proof receipt:
 
 ```sh
 npm ci                                      # Node 22 or later; one dependency, typescript 5.9.3
