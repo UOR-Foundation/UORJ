@@ -1,0 +1,834 @@
+\begin{lexlean}{Lifted}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{JsNum}
+\importmodule{JsStr}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: js_first_js_Padding_needed,
+  parameters: [p_length : JsNum::Value, p_limit : JsNum::Value],
+  result: JsNum::Value,
+  body: (let l1_over : JsNum::Value := (JsNum::rem p_length (JsNum::lit 8)); (let l2_pad : JsNum::Value := (if (JsNum::eq l1_over (JsNum::lit 0)) then (JsNum::lit 0) else (JsNum::sub (JsNum::lit 8) l1_over)); (if (JsNum::lt p_limit (JsNum::add p_length l2_pad)) then (let l3_pad : JsNum::Value := (if (JsNum::lt (JsNum::sub p_limit p_length) (JsNum::lit 0)) then (JsNum::lit 0) else (JsNum::sub p_limit p_length)); l3_pad) else l2_pad)))
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_1,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::lit 3) (JsNum::lit 3)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_2,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::lit 2) (JsNum::lit 3)) (JsNum::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_3,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::lit 3) (JsNum::lit 2)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_4,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::lit 0) (JsNum::lit 0)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_5,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::lit 2) (JsNum::lit 1)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_6,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::litNeg 1) (JsNum::lit 0)) (JsNum::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_7,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::lit 3) (JsNum::litNeg 2)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_8,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::litNeg 1) (JsNum::lit 2)) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_9,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::litNeg 1) (JsNum::lit 1)) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_10,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::lit 2) (JsNum::lit 0)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_11,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::litNeg 2) (JsNum::lit 0)) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_Padding_needed_12,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::litNeg 2) (JsNum::litNeg 2)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_clamp,
+  parameters: [p_value : JsNum::Value, p_low : JsNum::Value, p_high : JsNum::Value],
+  result: JsNum::Value,
+  body: (if (JsNum::lt p_value p_low) then p_low else (if (JsNum::lt p_high p_value) then p_high else p_value))
+}
+
+theorem{
+  name: v_js_first_js_clamp_1,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::lit 3) (JsNum::lit 3) (JsNum::lit 3)) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_2,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::lit 2) (JsNum::lit 3) (JsNum::lit 4)) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_3,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::lit 4) (JsNum::lit 3) (JsNum::lit 2)) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_4,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::lit 3) (JsNum::lit 4) (JsNum::lit 2)) (JsNum::lit 4)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_5,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::lit 3) (JsNum::lit 2) (JsNum::lit 4)) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_6,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::lit 4) (JsNum::lit 2) (JsNum::lit 3)) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_7,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::lit 2) (JsNum::lit 4) (JsNum::lit 3)) (JsNum::lit 4)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_8,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::lit 0) (JsNum::lit 0) (JsNum::lit 0)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_9,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::litNeg 1) (JsNum::lit 3) (JsNum::litNeg 2)) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_10,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::litNeg 1) (JsNum::lit 1) (JsNum::litNeg 2)) (JsNum::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_11,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::lit 0) (JsNum::lit 3) (JsNum::lit 1)) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_clamp_12,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_clamp (JsNum::litNeg 1) (JsNum::lit 2) (JsNum::litNeg 2)) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_distance,
+  parameters: [p_a : JsNum::Value, p_b : JsNum::Value],
+  result: JsNum::Value,
+  body: (if (JsNum::lt (JsNum::sub p_a p_b) (JsNum::lit 0)) then (JsNum::negate (JsNum::sub p_a p_b)) else (JsNum::sub p_a p_b))
+}
+
+theorem{
+  name: v_js_first_js_distance_1,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::lit 3) (JsNum::lit 3)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_2,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::lit 2) (JsNum::lit 3)) (JsNum::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_3,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::lit 3) (JsNum::lit 2)) (JsNum::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_4,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::lit 0) (JsNum::lit 0)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_5,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::litNeg 1) (JsNum::lit 2)) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_6,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::lit 1) (JsNum::lit 1)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_7,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::lit 1) (JsNum::litNeg 1)) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_8,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::litNeg 1) (JsNum::lit 1)) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_9,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::litNeg 1) (JsNum::litNeg 2)) (JsNum::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_10,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::litNeg 2) (JsNum::lit 0)) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_11,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::litNeg 1) (JsNum::lit 0)) (JsNum::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_distance_12,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_distance (JsNum::litNeg 2) (JsNum::lit 2)) (JsNum::lit 4)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_isSpecialToken,
+  parameters: [p_name : (List Nat)],
+  result: Bool,
+  body: (let l1_trimmed : (List Nat) := (JsStr::trim p_name); ((JsNum::lt (JsNum::lit 2) (JsStr::len l1_trimmed)) && (((JsStr::startsWith l1_trimmed (cons 60 (nil Nat))) && (JsStr::endsWith l1_trimmed (cons 62 (nil Nat)))) || ((JsStr::startsWith l1_trimmed (cons 91 (nil Nat))) && (JsStr::endsWith l1_trimmed (cons 93 (nil Nat)))))))
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_1,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 60 (nil Nat))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_2,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 115 (cons 49 (nil Nat)))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_3,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (nil Nat)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_4,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 49 (cons 48 (nil Nat)))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_5,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 62 (cons 120 (nil Nat)))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_6,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 97 (cons 98 (nil Nat)))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_7,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 120 (cons 93 (nil Nat)))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_8,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 120 (cons 91 (nil Nat)))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_9,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 97 (nil Nat))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_10,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 233 (nil Nat))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_11,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 65 (nil Nat))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_isSpecialToken_12,
+  parameters: [],
+  statement: ((js_first_js_isSpecialToken (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat)))))))))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_parity,
+  parameters: [p_n : JsNum::Value],
+  result: (List Nat),
+  body: (if (JsNum::eq (JsNum::rem p_n (JsNum::lit 2)) (JsNum::lit 0)) then (cons 101 (cons 118 (cons 101 (cons 110 (nil Nat))))) else (cons 111 (cons 100 (cons 100 (nil Nat)))))
+}
+
+theorem{
+  name: v_js_first_js_parity_1,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::lit 3)) (cons 111 (cons 100 (cons 100 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_2,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::lit 2)) (cons 101 (cons 118 (cons 101 (cons 110 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_3,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::lit 0)) (cons 101 (cons 118 (cons 101 (cons 110 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_4,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::litNeg 2)) (cons 101 (cons 118 (cons 101 (cons 110 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_5,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::lit 1)) (cons 111 (cons 100 (cons 100 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_6,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::litNeg 1)) (cons 111 (cons 100 (cons 100 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_7,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::lit 65535)) (cons 111 (cons 100 (cons 100 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_8,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::lit 7)) (cons 111 (cons 100 (cons 100 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_9,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::litNeg 7)) (cons 111 (cons 100 (cons 100 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_10,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::litNeg 100)) (cons 101 (cons 118 (cons 101 (cons 110 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_11,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::lit 100)) (cons 101 (cons 118 (cons 101 (cons 110 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_parity_12,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_parity (JsNum::lit 1000)) (cons 101 (cons 118 (cons 101 (cons 110 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_pluralize,
+  parameters: [p_count : JsNum::Value, p_noun : (List Nat)],
+  result: (List Nat),
+  body: (let l1_one : Bool := (JsNum::eq p_count (JsNum::lit 1)); (JsStr::concat (nil Nat) (JsStr::concat (JsStr::ofNum p_count) (JsStr::concat (cons 32 (nil Nat)) (JsStr::concat p_noun (JsStr::concat (nil Nat) (JsStr::concat (if l1_one then (nil Nat) else (cons 115 (nil Nat))) (nil Nat))))))))
+}
+
+theorem{
+  name: v_js_first_js_pluralize_1,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 3) (nil Nat)) (cons 51 (cons 32 (cons 115 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_2,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 2) (cons 115 (cons 50 (nil Nat)))) (cons 50 (cons 32 (cons 115 (cons 50 (cons 115 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_3,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 3) (cons 115 (cons 49 (nil Nat)))) (cons 51 (cons 32 (cons 115 (cons 49 (cons 115 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_4,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 0) (nil Nat)) (cons 48 (cons 32 (cons 115 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_5,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 3) (cons 65279 (cons 120 (nil Nat)))) (cons 51 (cons 32 (cons 65279 (cons 120 (cons 115 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_6,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::litNeg 1) (cons 98 (nil Nat))) (cons 45 (cons 49 (cons 32 (cons 98 (cons 115 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_7,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 2) (cons 97 (cons 98 (nil Nat)))) (cons 50 (cons 32 (cons 97 (cons 98 (cons 115 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_8,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::litNeg 2) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (cons 45 (cons 50 (cons 32 (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (cons 115 (nil Nat))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_9,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 1) (nil Nat)) (cons 49 (cons 32 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_10,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 0) (cons 65 (nil Nat))) (cons 48 (cons 32 (cons 65 (cons 115 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_11,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 2) (cons 120 (cons 115 (nil Nat)))) (cons 50 (cons 32 (cons 120 (cons 115 (cons 115 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_pluralize_12,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_pluralize (JsNum::lit 3) (cons 97 (cons 98 (nil Nat)))) (cons 51 (cons 32 (cons 97 (cons 98 (cons 115 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_safeIndex,
+  parameters: [p_index : JsNum::Value, p_length : JsNum::Value],
+  result: JsNum::Value,
+  body: (let l1_at : JsNum::Value := p_index; (if (JsNum::lt l1_at (JsNum::lit 0)) then (let l2_at : JsNum::Value := (JsNum::add l1_at p_length); (if ((JsNum::lt l2_at (JsNum::lit 0)) || (not (JsNum::lt l2_at p_length))) then (JsNum::negate (JsNum::lit 1)) else l2_at)) else (if ((JsNum::lt l1_at (JsNum::lit 0)) || (not (JsNum::lt l1_at p_length))) then (JsNum::negate (JsNum::lit 1)) else l1_at)))
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_1,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::lit 3) (JsNum::lit 3)) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_2,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::lit 2) (JsNum::lit 3)) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_3,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::lit 3) (JsNum::lit 2)) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_4,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::lit 0) (JsNum::lit 0)) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_5,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::litNeg 2) (JsNum::lit 3)) (JsNum::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_6,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::lit 0) (JsNum::litNeg 1)) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_7,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::litNeg 2) (JsNum::lit 1)) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_8,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::lit 3) (JsNum::lit 1)) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_9,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::lit 1) (JsNum::lit 0)) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_10,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::lit 0) (JsNum::lit 2)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_11,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::lit 1) (JsNum::litNeg 2)) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_safeIndex_12,
+  parameters: [],
+  statement: ((JsNum::eq (js_first_js_safeIndex (JsNum::litNeg 1) (JsNum::litNeg 2)) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_tokenLabel,
+  parameters: [p_name : (List Nat), p_index : JsNum::Value],
+  result: (List Nat),
+  body: (if (js_first_js_isSpecialToken p_name) then (JsStr::trim p_name) else (JsStr::concat (JsStr::concat (js_first_js_pluralize p_index (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (nil Nat))))))) (cons 58 (cons 32 (nil Nat)))) p_name))
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_1,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (nil Nat)))))) (JsNum::lit 3)) (cons 51 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (nil Nat))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_2,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 115 (cons 49 (nil Nat))) (JsNum::lit 3)) (cons 51 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (cons 115 (cons 49 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_3,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 115 (cons 50 (nil Nat))) (JsNum::lit 2)) (cons 50 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (cons 115 (cons 50 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_4,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (nil Nat) (JsNum::lit 0)) (cons 48 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (nil Nat)))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_5,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 65279 (cons 120 (nil Nat))) (JsNum::lit 2)) (cons 50 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (cons 65279 (cons 120 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_6,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 58 (cons 32 (cons 120 (nil Nat)))) (JsNum::litNeg 1)) (cons 45 (cons 49 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (cons 58 (cons 32 (cons 120 (nil Nat)))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_7,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 65 (nil Nat)) (JsNum::lit 1)) (cons 49 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 58 (cons 32 (cons 65 (nil Nat)))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_8,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 97 (cons 46 (cons 98 (nil Nat)))) (JsNum::lit 1)) (cons 49 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 58 (cons 32 (cons 97 (cons 46 (cons 98 (nil Nat)))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_9,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 49 (cons 48 (nil Nat))) (JsNum::litNeg 2)) (cons 45 (cons 50 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (cons 49 (cons 48 (nil Nat))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_10,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 106 (cons 115 (cons 111 (cons 110 (nil Nat)))))))))) (JsNum::lit 0)) (cons 48 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 106 (cons 115 (cons 111 (cons 110 (nil Nat))))))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_11,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 55357 (cons 56832 (nil Nat))) (JsNum::lit 1)) (cons 49 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 58 (cons 32 (cons 55357 (cons 56832 (nil Nat))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_tokenLabel_12,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_tokenLabel (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (JsNum::lit 2)) (cons 50 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+\end{semanticmodule}
+\end{lexlean}

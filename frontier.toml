@@ -1,0 +1,140 @@
+# The lift register, written by uojs from first.js: every function by the
+# kappa of its question (module path, qualified name, parameter types and its
+# syntax tree). A lifted kappa is a claim Lean's kernel checked against Node's
+# answers; a later run that decides it unlifted is a regression. [lift] counts
+# the functions by table, and each [[construct]] row is what stops the
+# functions it counts, the one that stops the most first: the work queue.
+
+# Honesty report: 8 of 13 functions are lifted; 4
+# are residue, 0 foreign and 1 effect rows. 13 of the 13 are
+# declared by a module or a top-level class; the rest are nested.
+# Residue by cause:
+#   array: 1
+#   float: 1
+#   loop: 1
+#   untyped: 1
+
+spec = "uojs/register/1"
+
+[lift]
+functions = 13
+declared = 13
+lifted = 8
+residue = 4
+foreign = 0
+effect = 1
+
+[[construct]]
+construct = "Async effect: async function or await"
+cause = "Async effect"
+functions = 1
+
+[[construct]]
+construct = "array outside the lift: an array parameter"
+cause = "array"
+functions = 1
+
+[[construct]]
+construct = "float outside the lift: division /, which leaves the integers"
+cause = "float"
+functions = 1
+
+[[construct]]
+construct = "loop outside the lift: a for loop"
+cause = "loop"
+functions = 1
+
+[[construct]]
+construct = "untyped: a parameter with no type from JSDoc or an annotation"
+cause = "untyped"
+functions = 1
+
+[[residue]]
+kappa = "7697641d28c4b217683b76b7066f68e19aea99fd808d7f097c5ff201f5152722"
+function = "first.js::first"
+source = "first.js:108"
+reason = "array"
+detail = "array outside the lift: an array parameter"
+
+[[residue]]
+kappa = "751d748c19b24ef375c3f6757f074e074aab219207af4142ba573c736f50260f"
+function = "first.js::mean"
+source = "first.js:92"
+reason = "float"
+detail = "float outside the lift: division /, which leaves the integers"
+
+[[residue]]
+kappa = "c7542651c48abb121f48a8fd05355fab2dff1ea2a0fef36ce1c9345ed6255d69"
+function = "first.js::triangle"
+source = "first.js:99"
+reason = "loop"
+detail = "loop outside the lift: a for loop"
+
+[[residue]]
+kappa = "d513f83129150668ceba172206e6eb98fc9bba20d75736d542c8fdaaadc2d659"
+function = "first.js::untyped"
+source = "first.js:112"
+reason = "untyped"
+detail = "untyped: a parameter with no type from JSDoc or an annotation"
+
+[[effect]]
+kappa = "c93d77f6d4d9d0d662db5b64a2b9d72ab0cdd690d602596dfa4ac5172800b9aa"
+function = "first.js::load"
+source = "first.js:119"
+effect = "Async effect: async function or await"
+
+[[lifted]]
+kappa = "e0b2eca37fe8faebb73d58eadce19b55034b2f126c7edecbbfeeb5b18bd7ca17"
+function = "first.js::Padding.needed"
+source = "first.js:78"
+definition = "Lifted::js_first_js_Padding_needed"
+divergence = "numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero; the vectors cover only inputs Node answered"
+
+[[lifted]]
+kappa = "580014ccf119f5ebd5c86d0eceec3d2687e7c8b0e4bad9e2f186a81f0aacf256"
+function = "first.js::clamp"
+source = "first.js:12"
+definition = "Lifted::js_first_js_clamp"
+divergence = "numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero; the vectors cover only inputs Node answered"
+
+[[lifted]]
+kappa = "c66f1566769c25a9d9833211d2282488cb60fcd40dd2d5455d88fafa0d3da0d6"
+function = "first.js::distance"
+source = "first.js:37"
+definition = "Lifted::js_first_js_distance"
+divergence = "numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero; the vectors cover only inputs Node answered"
+
+[[lifted]]
+kappa = "a4b72f4692bee650c0d40cd5bbcf7b40abf224796bb0ff19ec4fd9484b06124f"
+function = "first.js::isSpecialToken"
+source = "first.js:58"
+definition = "Lifted::js_first_js_isSpecialToken"
+divergence = "numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero; the vectors cover only inputs Node answered"
+
+[[lifted]]
+kappa = "b655a9519c9e5c2ece780becd0b3d05f191b0491864e8df36402414289564c43"
+function = "first.js::parity"
+source = "first.js:42"
+definition = "Lifted::js_first_js_parity"
+divergence = "numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero; the vectors cover only inputs Node answered"
+
+[[lifted]]
+kappa = "8869c942f66bddcb37f2d71dd9004d6fda90d3cfc1035be3231470ecaa546639"
+function = "first.js::pluralize"
+source = "first.js:50"
+definition = "Lifted::js_first_js_pluralize"
+divergence = "numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero; the vectors cover only inputs Node answered"
+
+[[lifted]]
+kappa = "bccc5f5f01a3d12ca69353f714b58442947d968d8045fcff660857058570905b"
+function = "first.js::safeIndex"
+source = "first.js:24"
+definition = "Lifted::js_first_js_safeIndex"
+divergence = "numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero; the vectors cover only inputs Node answered"
+
+[[lifted]]
+kappa = "23d24f8db454153da33935b5fc2f2395e6cf8ac6677f100e8a52783251e305ad"
+function = "first.js::tokenLabel"
+source = "first.js:67"
+definition = "Lifted::js_first_js_tokenLabel"
+divergence = "numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero; the vectors cover only inputs Node answered"

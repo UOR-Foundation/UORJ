@@ -1,0 +1,122 @@
+\begin{lexlean}{JsNum}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: Value,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: negative, type: Bool}, {name: magnitude, type: Nat}]
+}
+
+definition{
+  name: make,
+  parameters: [negative : Bool, magnitude : Nat],
+  result: Value,
+  body: (record Value {negative := (negative && (not (magnitude =? 0))), magnitude := magnitude})
+}
+
+definition{
+  name: lit,
+  parameters: [magnitude : Nat],
+  result: Value,
+  body: (make false magnitude)
+}
+
+definition{
+  name: litNeg,
+  parameters: [magnitude : Nat],
+  result: Value,
+  body: (make true magnitude)
+}
+
+definition{
+  name: sameSign,
+  parameters: [a : Value, b : Value],
+  result: Bool,
+  body: (((project a negative) && (project b negative)) || ((not (project a negative)) && (not (project b negative))))
+}
+
+definition{
+  name: negate,
+  parameters: [a : Value],
+  result: Value,
+  body: (make (not (project a negative)) (project a magnitude))
+}
+
+definition{
+  name: add,
+  parameters: [a : Value, b : Value],
+  result: Value,
+  body: (if (sameSign a b) then (make (project a negative) ((project a magnitude) + (project b magnitude))) else (if ((project b magnitude) <=? (project a magnitude)) then (make (project a negative) (prim subtract (project a magnitude) (project b magnitude) : Nat)) else (make (project b negative) (prim subtract (project b magnitude) (project a magnitude) : Nat))))
+}
+
+definition{
+  name: sub,
+  parameters: [a : Value, b : Value],
+  result: Value,
+  body: (add a (negate b))
+}
+
+definition{
+  name: mul,
+  parameters: [a : Value, b : Value],
+  result: Value,
+  body: (make (not (sameSign a b)) (prim multiply (project a magnitude) (project b magnitude) : Nat))
+}
+
+definition{
+  name: eq,
+  parameters: [a : Value, b : Value],
+  result: Bool,
+  body: ((sameSign a b) && ((project a magnitude) =? (project b magnitude)))
+}
+
+definition{
+  name: lt,
+  parameters: [a : Value, b : Value],
+  result: Bool,
+  body: (if (project a negative) then (if (project b negative) then ((project b magnitude) <? (project a magnitude)) else true) else (if (project b negative) then false else ((project a magnitude) <? (project b magnitude))))
+}
+
+definition{
+  name: rem,
+  parameters: [a : Value, b : Value],
+  result: Value,
+  body: (make (project a negative) (prim remainder (project a magnitude) (project b magnitude) 0 : Nat))
+}
+
+definition{
+  name: isSafe,
+  parameters: [a : Value],
+  result: Bool,
+  body: ((project a magnitude) <=? 9007199254740991)
+}
+
+theorem{
+  name: remainder_takes_the_sign_of_the_dividend,
+  parameters: [],
+  statement: (((eq (rem (litNeg 7) (lit 3)) (litNeg 1)) && (eq (rem (lit 7) (litNeg 3)) (lit 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: negative_zero_is_zero,
+  parameters: [],
+  statement: (((eq (rem (litNeg 4) (lit 2)) (lit 0)) && (eq (mul (lit 0) (litNeg 1)) (lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: the_largest_safe_integer_is_safe_and_its_successor_is_not,
+  parameters: [],
+  statement: (((isSafe (lit 9007199254740991)) && (not (isSafe (add (lit 9007199254740991) (lit 1))))) = true),
+  proof: decide{},
+  axioms: []
+}
+\end{semanticmodule}
+\end{lexlean}

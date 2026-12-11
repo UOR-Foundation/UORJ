@@ -1,0 +1,264 @@
+# model/routes.toml --- UOJS's route table, the single source both sides read.
+#
+# A route maps one kind of JavaScript fact, which the ingest stage reads from a
+# JavaScript or TypeScript project (package.json, the lockfile, the syntax tree
+# and JSDoc types of every module), to the one kind of Prism record the emitter
+# writes for it, and the facet that record belongs to.
+#
+# Two implementations of this table must agree byte for byte:
+#
+# * the LexLean model `app/src/Routes.lex.tex`, UOJS's own Prism application,
+#   whose acceptance vectors (below, `[[vector]]`) `prism-code build` replays
+#   and whose theorems prove the table total and ambiguity refused;
+# * the JavaScript router `src/uojs/routes.mjs`, whose conformance test
+#   (`tests/routes.test.mjs`) replays the same vectors.
+#
+# `node src/uojs/cli.mjs model` writes the model and its vectors from this
+# file, so the two cannot drift: the test refuses a model that is not that
+# generation byte for byte.
+#
+# Request: one fact's classification tags, one per line, UTF-8, at most
+# `limit` bytes. The limit is derived, not chosen: the length of the request
+# that names every kind below once. Response: lines joined with a line feed,
+# no trailing line feed.
+#
+#   every tag known, all naming one route -> route <id> / fact <tag> /
+#                                            record <prism_record> / facet <facet>
+#   empty request                         -> error empty
+#   more than the limit                   -> error too-large
+#   not UTF-8                             -> error invalid-utf8
+#   a blank line                          -> error blank-fact
+#   a tag no route names                  -> refused unknown-fact / fact <tag>
+#   two known tags naming different routes-> refused ambiguous / fact <a> / fact <b>
+#
+# The first offending line decides a refusal or error. A refusal is never a
+# default: the engine records it as an open claim against the fact's source.
+#
+# `facet` is one of: arch, features, behavior, design, sec, qual, release.
+
+spec = "uojs/routes/1"
+
+[[route]]
+id = "UJ-R01"
+js_fact = "bin-script"
+prism_record = "Foundation.Arch::Component"
+facet = "arch"
+
+[[route]]
+id = "UJ-R02"
+js_fact = "import-package"
+prism_record = "Foundation.Arch::Component"
+facet = "arch"
+
+[[route]]
+id = "UJ-R03"
+js_fact = "package-doc"
+prism_record = "Foundation.Arch::Concern"
+facet = "arch"
+
+[[route]]
+id = "UJ-R04"
+js_fact = "package-author"
+prism_record = "Foundation.Arch::Stakeholder"
+facet = "arch"
+
+[[route]]
+id = "UJ-R05"
+js_fact = "dependency-edge"
+prism_record = "Foundation.Arch::Edge"
+facet = "arch"
+
+[[route]]
+id = "UJ-R06"
+js_fact = "cli-subcommand"
+prism_record = "Foundation.Arch::Feature"
+facet = "features"
+
+[[route]]
+id = "UJ-R07"
+js_fact = "export-function"
+prism_record = "Feature.calls"
+facet = "features"
+
+[[route]]
+id = "UJ-R08"
+js_fact = "export-class"
+prism_record = "Feature.calls"
+facet = "features"
+
+[[route]]
+id = "UJ-R09"
+js_fact = "example-script"
+prism_record = "Foundation.Arch::Journey"
+facet = "features"
+
+[[route]]
+id = "UJ-R10"
+js_fact = "test-case"
+prism_record = "Feature.acceptance"
+facet = "features"
+
+[[route]]
+id = "UJ-R11"
+js_fact = "jsdoc-example"
+prism_record = "Feature.acceptance"
+facet = "features"
+
+[[route]]
+id = "UJ-R12"
+js_fact = "error-class"
+prism_record = "LexLean.inductive"
+facet = "behavior"
+
+[[route]]
+id = "UJ-R13"
+js_fact = "function-body"
+prism_record = "LexLean.definition"
+facet = "behavior"
+
+[[route]]
+id = "UJ-R14"
+js_fact = "dynamic-eval"
+prism_record = "Foundation.Sec::Threat"
+facet = "sec"
+
+[[route]]
+id = "UJ-R15"
+js_fact = "native-addon"
+prism_record = "Foundation.Sec::Threat"
+facet = "sec"
+
+[[route]]
+id = "UJ-R16"
+js_fact = "wasm-module"
+prism_record = "Foundation.Sec::Threat"
+facet = "sec"
+
+[[route]]
+id = "UJ-R17"
+js_fact = "fs-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UJ-R18"
+js_fact = "net-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UJ-R19"
+js_fact = "process-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UJ-R20"
+js_fact = "env-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UJ-R21"
+js_fact = "gpu-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UJ-R22"
+js_fact = "worker-use"
+prism_record = "Foundation.Sec::Asset"
+facet = "sec"
+
+[[route]]
+id = "UJ-R23"
+js_fact = "security-lint"
+prism_record = "Foundation.Sec::ApplicationSecurityControl"
+facet = "sec"
+
+[[route]]
+id = "UJ-R24"
+js_fact = "advisory"
+prism_record = "Foundation.Sec::Risk"
+facet = "sec"
+
+[[route]]
+id = "UJ-R25"
+js_fact = "lock-package"
+prism_record = "System.SpdxPackage"
+facet = "release"
+
+[[route]]
+id = "UJ-R26"
+js_fact = "lint-config"
+prism_record = "Foundation.Qual::QualityRequirement"
+facet = "qual"
+
+[[route]]
+id = "UJ-R27"
+js_fact = "engines-node"
+prism_record = "Foundation.Qual::QualityRequirement"
+facet = "qual"
+
+[[route]]
+id = "UJ-R28"
+js_fact = "bench-function"
+prism_record = "Foundation.Qual::QualityMeasure"
+facet = "qual"
+
+[[route]]
+id = "UJ-R29"
+js_fact = "state-enum"
+prism_record = "Foundation.Arch::UmlState"
+facet = "design"
+
+[[route]]
+id = "UJ-R30"
+js_fact = "call-edge"
+prism_record = "Foundation.Arch::UmlMessage"
+facet = "design"
+
+[[route]]
+id = "UJ-R31"
+js_fact = "module"
+prism_record = "Foundation.Arch::OpmThing"
+facet = "design"
+
+[[route]]
+id = "UJ-R32"
+js_fact = "npm-package"
+prism_record = "Foundation.Library.V1.Model::NativeLibrary"
+facet = "release"
+
+# Every route's own fact, then every refusal and error, in this order.
+# `request_hex` is given where the request is not printable text.
+
+[[vector]]
+request = "function-body"
+
+[[vector]]
+request = "fs-use"
+
+[[vector]]
+request = "module\nmodule"
+
+[[vector]]
+request = ""
+
+[[vector]]
+request = "function-body\n"
+
+[[vector]]
+request = "goroutine"
+
+[[vector]]
+request = "module\ngoroutine"
+
+[[vector]]
+request = "fs-use\nnet-use"
+
+[[vector]]
+request_hex = "ff"
+
+[[vector]]
+request_repeat = ["export-function\n", 40]

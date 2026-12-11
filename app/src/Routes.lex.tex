@@ -1,0 +1,318 @@
+\begin{lexlean}{Routes}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.Bytes}
+\importmodule{JsStr}
+\title{Text application model}
+\begin{semanticmodule}
+structure{
+  name: Route,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: index, type: Nat},
+    {name: fact, type: (List Nat)},
+    {name: answer, type: Bytes},
+    {name: factLine, type: Bytes}
+  ]
+}
+
+structure{
+  name: Tag,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: start, type: Nat}, {name: count, type: Nat}, {name: codes, type: (List Nat)}]
+}
+
+inductive{
+  name: Verdict,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: Routed, fields: [Route]},
+    {name: Empty, fields: []},
+    {name: TooLarge, fields: []},
+    {name: InvalidUtf8, fields: []},
+    {name: BlankFact, fields: []},
+    {name: UnknownFact, fields: [Tag]},
+    {name: Ambiguous, fields: [Route, Route]}
+  ]
+}
+
+definition{
+  name: routes,
+  parameters: [],
+  result: (List Route),
+  body: (cons (record Route {index := 0, fact := (cons 98 (cons 105 (cons 110 (cons 45 (cons 115 (cons 99 (cons 114 (cons 105 (cons 112 (cons 116 (nil Nat))))))))))), answer := 0x726f75746520554a2d5230310a666163742062696e2d7363726970740a7265636f726420466f756e646174696f6e2e417263683a3a436f6d706f6e656e740a66616365742061726368, factLine := 0x666163742062696e2d736372697074}) (cons (record Route {index := 1, fact := (cons 105 (cons 109 (cons 112 (cons 111 (cons 114 (cons 116 (cons 45 (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (nil Nat))))))))))))))), answer := 0x726f75746520554a2d5230320a6661637420696d706f72742d7061636b6167650a7265636f726420466f756e646174696f6e2e417263683a3a436f6d706f6e656e740a66616365742061726368, factLine := 0x6661637420696d706f72742d7061636b616765}) (cons (record Route {index := 2, fact := (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (cons 45 (cons 100 (cons 111 (cons 99 (nil Nat)))))))))))), answer := 0x726f75746520554a2d5230330a66616374207061636b6167652d646f630a7265636f726420466f756e646174696f6e2e417263683a3a436f6e6365726e0a66616365742061726368, factLine := 0x66616374207061636b6167652d646f63}) (cons (record Route {index := 3, fact := (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (cons 45 (cons 97 (cons 117 (cons 116 (cons 104 (cons 111 (cons 114 (nil Nat))))))))))))))), answer := 0x726f75746520554a2d5230340a66616374207061636b6167652d617574686f720a7265636f726420466f756e646174696f6e2e417263683a3a5374616b65686f6c6465720a66616365742061726368, factLine := 0x66616374207061636b6167652d617574686f72}) (cons (record Route {index := 4, fact := (cons 100 (cons 101 (cons 112 (cons 101 (cons 110 (cons 100 (cons 101 (cons 110 (cons 99 (cons 121 (cons 45 (cons 101 (cons 100 (cons 103 (cons 101 (nil Nat)))))))))))))))), answer := 0x726f75746520554a2d5230350a6661637420646570656e64656e63792d656467650a7265636f726420466f756e646174696f6e2e417263683a3a456467650a66616365742061726368, factLine := 0x6661637420646570656e64656e63792d65646765}) (cons (record Route {index := 5, fact := (cons 99 (cons 108 (cons 105 (cons 45 (cons 115 (cons 117 (cons 98 (cons 99 (cons 111 (cons 109 (cons 109 (cons 97 (cons 110 (cons 100 (nil Nat))))))))))))))), answer := 0x726f75746520554a2d5230360a6661637420636c692d737562636f6d6d616e640a7265636f726420466f756e646174696f6e2e417263683a3a466561747572650a6661636574206665617475726573, factLine := 0x6661637420636c692d737562636f6d6d616e64}) (cons (record Route {index := 6, fact := (cons 101 (cons 120 (cons 112 (cons 111 (cons 114 (cons 116 (cons 45 (cons 102 (cons 117 (cons 110 (cons 99 (cons 116 (cons 105 (cons 111 (cons 110 (nil Nat)))))))))))))))), answer := 0x726f75746520554a2d5230370a66616374206578706f72742d66756e6374696f6e0a7265636f726420466561747572652e63616c6c730a6661636574206665617475726573, factLine := 0x66616374206578706f72742d66756e6374696f6e}) (cons (record Route {index := 7, fact := (cons 101 (cons 120 (cons 112 (cons 111 (cons 114 (cons 116 (cons 45 (cons 99 (cons 108 (cons 97 (cons 115 (cons 115 (nil Nat))))))))))))), answer := 0x726f75746520554a2d5230380a66616374206578706f72742d636c6173730a7265636f726420466561747572652e63616c6c730a6661636574206665617475726573, factLine := 0x66616374206578706f72742d636c617373}) (cons (record Route {index := 8, fact := (cons 101 (cons 120 (cons 97 (cons 109 (cons 112 (cons 108 (cons 101 (cons 45 (cons 115 (cons 99 (cons 114 (cons 105 (cons 112 (cons 116 (nil Nat))))))))))))))), answer := 0x726f75746520554a2d5230390a66616374206578616d706c652d7363726970740a7265636f726420466f756e646174696f6e2e417263683a3a4a6f75726e65790a6661636574206665617475726573, factLine := 0x66616374206578616d706c652d736372697074}) (cons (record Route {index := 9, fact := (cons 116 (cons 101 (cons 115 (cons 116 (cons 45 (cons 99 (cons 97 (cons 115 (cons 101 (nil Nat)))))))))), answer := 0x726f75746520554a2d5231300a6661637420746573742d636173650a7265636f726420466561747572652e616363657074616e63650a6661636574206665617475726573, factLine := 0x6661637420746573742d63617365}) (cons (record Route {index := 10, fact := (cons 106 (cons 115 (cons 100 (cons 111 (cons 99 (cons 45 (cons 101 (cons 120 (cons 97 (cons 109 (cons 112 (cons 108 (cons 101 (nil Nat)))))))))))))), answer := 0x726f75746520554a2d5231310a66616374206a73646f632d6578616d706c650a7265636f726420466561747572652e616363657074616e63650a6661636574206665617475726573, factLine := 0x66616374206a73646f632d6578616d706c65}) (cons (record Route {index := 11, fact := (cons 101 (cons 114 (cons 114 (cons 111 (cons 114 (cons 45 (cons 99 (cons 108 (cons 97 (cons 115 (cons 115 (nil Nat)))))))))))), answer := 0x726f75746520554a2d5231320a66616374206572726f722d636c6173730a7265636f7264204c65784c65616e2e696e647563746976650a6661636574206265686176696f72, factLine := 0x66616374206572726f722d636c617373}) (cons (record Route {index := 12, fact := (cons 102 (cons 117 (cons 110 (cons 99 (cons 116 (cons 105 (cons 111 (cons 110 (cons 45 (cons 98 (cons 111 (cons 100 (cons 121 (nil Nat)))))))))))))), answer := 0x726f75746520554a2d5231330a666163742066756e6374696f6e2d626f64790a7265636f7264204c65784c65616e2e646566696e6974696f6e0a6661636574206265686176696f72, factLine := 0x666163742066756e6374696f6e2d626f6479}) (cons (record Route {index := 13, fact := (cons 100 (cons 121 (cons 110 (cons 97 (cons 109 (cons 105 (cons 99 (cons 45 (cons 101 (cons 118 (cons 97 (cons 108 (nil Nat))))))))))))), answer := 0x726f75746520554a2d5231340a666163742064796e616d69632d6576616c0a7265636f726420466f756e646174696f6e2e5365633a3a5468726561740a666163657420736563, factLine := 0x666163742064796e616d69632d6576616c}) (cons (record Route {index := 14, fact := (cons 110 (cons 97 (cons 116 (cons 105 (cons 118 (cons 101 (cons 45 (cons 97 (cons 100 (cons 100 (cons 111 (cons 110 (nil Nat))))))))))))), answer := 0x726f75746520554a2d5231350a66616374206e61746976652d6164646f6e0a7265636f726420466f756e646174696f6e2e5365633a3a5468726561740a666163657420736563, factLine := 0x66616374206e61746976652d6164646f6e}) (cons (record Route {index := 15, fact := (cons 119 (cons 97 (cons 115 (cons 109 (cons 45 (cons 109 (cons 111 (cons 100 (cons 117 (cons 108 (cons 101 (nil Nat)))))))))))), answer := 0x726f75746520554a2d5231360a66616374207761736d2d6d6f64756c650a7265636f726420466f756e646174696f6e2e5365633a3a5468726561740a666163657420736563, factLine := 0x66616374207761736d2d6d6f64756c65}) (cons (record Route {index := 16, fact := (cons 102 (cons 115 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat))))))), answer := 0x726f75746520554a2d5231370a666163742066732d7573650a7265636f726420466f756e646174696f6e2e5365633a3a41737365740a666163657420736563, factLine := 0x666163742066732d757365}) (cons (record Route {index := 17, fact := (cons 110 (cons 101 (cons 116 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat)))))))), answer := 0x726f75746520554a2d5231380a66616374206e65742d7573650a7265636f726420466f756e646174696f6e2e5365633a3a41737365740a666163657420736563, factLine := 0x66616374206e65742d757365}) (cons (record Route {index := 18, fact := (cons 112 (cons 114 (cons 111 (cons 99 (cons 101 (cons 115 (cons 115 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat)))))))))))), answer := 0x726f75746520554a2d5231390a666163742070726f636573732d7573650a7265636f726420466f756e646174696f6e2e5365633a3a41737365740a666163657420736563, factLine := 0x666163742070726f636573732d757365}) (cons (record Route {index := 19, fact := (cons 101 (cons 110 (cons 118 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat)))))))), answer := 0x726f75746520554a2d5232300a6661637420656e762d7573650a7265636f726420466f756e646174696f6e2e5365633a3a41737365740a666163657420736563, factLine := 0x6661637420656e762d757365}) (cons (record Route {index := 20, fact := (cons 103 (cons 112 (cons 117 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat)))))))), answer := 0x726f75746520554a2d5232310a66616374206770752d7573650a7265636f726420466f756e646174696f6e2e5365633a3a41737365740a666163657420736563, factLine := 0x66616374206770752d757365}) (cons (record Route {index := 21, fact := (cons 119 (cons 111 (cons 114 (cons 107 (cons 101 (cons 114 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat))))))))))), answer := 0x726f75746520554a2d5232320a6661637420776f726b65722d7573650a7265636f726420466f756e646174696f6e2e5365633a3a41737365740a666163657420736563, factLine := 0x6661637420776f726b65722d757365}) (cons (record Route {index := 22, fact := (cons 115 (cons 101 (cons 99 (cons 117 (cons 114 (cons 105 (cons 116 (cons 121 (cons 45 (cons 108 (cons 105 (cons 110 (cons 116 (nil Nat)))))))))))))), answer := 0x726f75746520554a2d5232330a666163742073656375726974792d6c696e740a7265636f726420466f756e646174696f6e2e5365633a3a4170706c69636174696f6e5365637572697479436f6e74726f6c0a666163657420736563, factLine := 0x666163742073656375726974792d6c696e74}) (cons (record Route {index := 23, fact := (cons 97 (cons 100 (cons 118 (cons 105 (cons 115 (cons 111 (cons 114 (cons 121 (nil Nat))))))))), answer := 0x726f75746520554a2d5232340a666163742061647669736f72790a7265636f726420466f756e646174696f6e2e5365633a3a5269736b0a666163657420736563, factLine := 0x666163742061647669736f7279}) (cons (record Route {index := 24, fact := (cons 108 (cons 111 (cons 99 (cons 107 (cons 45 (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (nil Nat))))))))))))), answer := 0x726f75746520554a2d5232350a66616374206c6f636b2d7061636b6167650a7265636f72642053797374656d2e537064785061636b6167650a66616365742072656c65617365, factLine := 0x66616374206c6f636b2d7061636b616765}) (cons (record Route {index := 25, fact := (cons 108 (cons 105 (cons 110 (cons 116 (cons 45 (cons 99 (cons 111 (cons 110 (cons 102 (cons 105 (cons 103 (nil Nat)))))))))))), answer := 0x726f75746520554a2d5232360a66616374206c696e742d636f6e6669670a7265636f726420466f756e646174696f6e2e5175616c3a3a5175616c697479526571756972656d656e740a6661636574207175616c, factLine := 0x66616374206c696e742d636f6e666967}) (cons (record Route {index := 26, fact := (cons 101 (cons 110 (cons 103 (cons 105 (cons 110 (cons 101 (cons 115 (cons 45 (cons 110 (cons 111 (cons 100 (cons 101 (nil Nat))))))))))))), answer := 0x726f75746520554a2d5232370a6661637420656e67696e65732d6e6f64650a7265636f726420466f756e646174696f6e2e5175616c3a3a5175616c697479526571756972656d656e740a6661636574207175616c, factLine := 0x6661637420656e67696e65732d6e6f6465}) (cons (record Route {index := 27, fact := (cons 98 (cons 101 (cons 110 (cons 99 (cons 104 (cons 45 (cons 102 (cons 117 (cons 110 (cons 99 (cons 116 (cons 105 (cons 111 (cons 110 (nil Nat))))))))))))))), answer := 0x726f75746520554a2d5232380a666163742062656e63682d66756e6374696f6e0a7265636f726420466f756e646174696f6e2e5175616c3a3a5175616c6974794d6561737572650a6661636574207175616c, factLine := 0x666163742062656e63682d66756e6374696f6e}) (cons (record Route {index := 28, fact := (cons 115 (cons 116 (cons 97 (cons 116 (cons 101 (cons 45 (cons 101 (cons 110 (cons 117 (cons 109 (nil Nat))))))))))), answer := 0x726f75746520554a2d5232390a666163742073746174652d656e756d0a7265636f726420466f756e646174696f6e2e417263683a3a556d6c53746174650a66616365742064657369676e, factLine := 0x666163742073746174652d656e756d}) (cons (record Route {index := 29, fact := (cons 99 (cons 97 (cons 108 (cons 108 (cons 45 (cons 101 (cons 100 (cons 103 (cons 101 (nil Nat)))))))))), answer := 0x726f75746520554a2d5233300a666163742063616c6c2d656467650a7265636f726420466f756e646174696f6e2e417263683a3a556d6c4d6573736167650a66616365742064657369676e, factLine := 0x666163742063616c6c2d65646765}) (cons (record Route {index := 30, fact := (cons 109 (cons 111 (cons 100 (cons 117 (cons 108 (cons 101 (nil Nat))))))), answer := 0x726f75746520554a2d5233310a66616374206d6f64756c650a7265636f726420466f756e646174696f6e2e417263683a3a4f706d5468696e670a66616365742064657369676e, factLine := 0x66616374206d6f64756c65}) (cons (record Route {index := 31, fact := (cons 110 (cons 112 (cons 109 (cons 45 (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (nil Nat)))))))))))), answer := 0x726f75746520554a2d5233320a66616374206e706d2d7061636b6167650a7265636f726420466f756e646174696f6e2e4c6962726172792e56312e4d6f64656c3a3a4e61746976654c6962726172790a66616365742072656c65617365, factLine := 0x66616374206e706d2d7061636b616765}) (nil Route)))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: nthFrom,
+  parameters: [table : (List Route), k : Nat],
+  result: Route,
+  body: (match table
+    | List.nil => (record Route {index := 0, fact := (nil Nat), answer := 0x, factLine := 0x})
+    | List.cons head rest => (match k | Nat.zero => head | Nat.succ j => (nthFrom rest j))),
+  recursive_argument: table
+}
+
+definition{
+  name: nth,
+  parameters: [k : Nat],
+  result: Route,
+  body: (nthFrom (routes) k)
+}
+
+definition{
+  name: routeOf,
+  parameters: [tag : (List Nat)],
+  result: (Option Route),
+  body: (if (JsStr::eq tag (cons 98 (cons 105 (cons 110 (cons 45 (cons 115 (cons 99 (cons 114 (cons 105 (cons 112 (cons 116 (nil Nat)))))))))))) then (ctor Option.some [Route] (nth 0)) else (if (JsStr::eq tag (cons 105 (cons 109 (cons 112 (cons 111 (cons 114 (cons 116 (cons 45 (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (nil Nat)))))))))))))))) then (ctor Option.some [Route] (nth 1)) else (if (JsStr::eq tag (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (cons 45 (cons 100 (cons 111 (cons 99 (nil Nat))))))))))))) then (ctor Option.some [Route] (nth 2)) else (if (JsStr::eq tag (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (cons 45 (cons 97 (cons 117 (cons 116 (cons 104 (cons 111 (cons 114 (nil Nat)))))))))))))))) then (ctor Option.some [Route] (nth 3)) else (if (JsStr::eq tag (cons 100 (cons 101 (cons 112 (cons 101 (cons 110 (cons 100 (cons 101 (cons 110 (cons 99 (cons 121 (cons 45 (cons 101 (cons 100 (cons 103 (cons 101 (nil Nat))))))))))))))))) then (ctor Option.some [Route] (nth 4)) else (if (JsStr::eq tag (cons 99 (cons 108 (cons 105 (cons 45 (cons 115 (cons 117 (cons 98 (cons 99 (cons 111 (cons 109 (cons 109 (cons 97 (cons 110 (cons 100 (nil Nat)))))))))))))))) then (ctor Option.some [Route] (nth 5)) else (if (JsStr::eq tag (cons 101 (cons 120 (cons 112 (cons 111 (cons 114 (cons 116 (cons 45 (cons 102 (cons 117 (cons 110 (cons 99 (cons 116 (cons 105 (cons 111 (cons 110 (nil Nat))))))))))))))))) then (ctor Option.some [Route] (nth 6)) else (if (JsStr::eq tag (cons 101 (cons 120 (cons 112 (cons 111 (cons 114 (cons 116 (cons 45 (cons 99 (cons 108 (cons 97 (cons 115 (cons 115 (nil Nat)))))))))))))) then (ctor Option.some [Route] (nth 7)) else (if (JsStr::eq tag (cons 101 (cons 120 (cons 97 (cons 109 (cons 112 (cons 108 (cons 101 (cons 45 (cons 115 (cons 99 (cons 114 (cons 105 (cons 112 (cons 116 (nil Nat)))))))))))))))) then (ctor Option.some [Route] (nth 8)) else (if (JsStr::eq tag (cons 116 (cons 101 (cons 115 (cons 116 (cons 45 (cons 99 (cons 97 (cons 115 (cons 101 (nil Nat))))))))))) then (ctor Option.some [Route] (nth 9)) else (if (JsStr::eq tag (cons 106 (cons 115 (cons 100 (cons 111 (cons 99 (cons 45 (cons 101 (cons 120 (cons 97 (cons 109 (cons 112 (cons 108 (cons 101 (nil Nat))))))))))))))) then (ctor Option.some [Route] (nth 10)) else (if (JsStr::eq tag (cons 101 (cons 114 (cons 114 (cons 111 (cons 114 (cons 45 (cons 99 (cons 108 (cons 97 (cons 115 (cons 115 (nil Nat))))))))))))) then (ctor Option.some [Route] (nth 11)) else (if (JsStr::eq tag (cons 102 (cons 117 (cons 110 (cons 99 (cons 116 (cons 105 (cons 111 (cons 110 (cons 45 (cons 98 (cons 111 (cons 100 (cons 121 (nil Nat))))))))))))))) then (ctor Option.some [Route] (nth 12)) else (if (JsStr::eq tag (cons 100 (cons 121 (cons 110 (cons 97 (cons 109 (cons 105 (cons 99 (cons 45 (cons 101 (cons 118 (cons 97 (cons 108 (nil Nat)))))))))))))) then (ctor Option.some [Route] (nth 13)) else (if (JsStr::eq tag (cons 110 (cons 97 (cons 116 (cons 105 (cons 118 (cons 101 (cons 45 (cons 97 (cons 100 (cons 100 (cons 111 (cons 110 (nil Nat)))))))))))))) then (ctor Option.some [Route] (nth 14)) else (if (JsStr::eq tag (cons 119 (cons 97 (cons 115 (cons 109 (cons 45 (cons 109 (cons 111 (cons 100 (cons 117 (cons 108 (cons 101 (nil Nat))))))))))))) then (ctor Option.some [Route] (nth 15)) else (if (JsStr::eq tag (cons 102 (cons 115 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat)))))))) then (ctor Option.some [Route] (nth 16)) else (if (JsStr::eq tag (cons 110 (cons 101 (cons 116 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat))))))))) then (ctor Option.some [Route] (nth 17)) else (if (JsStr::eq tag (cons 112 (cons 114 (cons 111 (cons 99 (cons 101 (cons 115 (cons 115 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat))))))))))))) then (ctor Option.some [Route] (nth 18)) else (if (JsStr::eq tag (cons 101 (cons 110 (cons 118 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat))))))))) then (ctor Option.some [Route] (nth 19)) else (if (JsStr::eq tag (cons 103 (cons 112 (cons 117 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat))))))))) then (ctor Option.some [Route] (nth 20)) else (if (JsStr::eq tag (cons 119 (cons 111 (cons 114 (cons 107 (cons 101 (cons 114 (cons 45 (cons 117 (cons 115 (cons 101 (nil Nat)))))))))))) then (ctor Option.some [Route] (nth 21)) else (if (JsStr::eq tag (cons 115 (cons 101 (cons 99 (cons 117 (cons 114 (cons 105 (cons 116 (cons 121 (cons 45 (cons 108 (cons 105 (cons 110 (cons 116 (nil Nat))))))))))))))) then (ctor Option.some [Route] (nth 22)) else (if (JsStr::eq tag (cons 97 (cons 100 (cons 118 (cons 105 (cons 115 (cons 111 (cons 114 (cons 121 (nil Nat)))))))))) then (ctor Option.some [Route] (nth 23)) else (if (JsStr::eq tag (cons 108 (cons 111 (cons 99 (cons 107 (cons 45 (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (nil Nat)))))))))))))) then (ctor Option.some [Route] (nth 24)) else (if (JsStr::eq tag (cons 108 (cons 105 (cons 110 (cons 116 (cons 45 (cons 99 (cons 111 (cons 110 (cons 102 (cons 105 (cons 103 (nil Nat))))))))))))) then (ctor Option.some [Route] (nth 25)) else (if (JsStr::eq tag (cons 101 (cons 110 (cons 103 (cons 105 (cons 110 (cons 101 (cons 115 (cons 45 (cons 110 (cons 111 (cons 100 (cons 101 (nil Nat)))))))))))))) then (ctor Option.some [Route] (nth 26)) else (if (JsStr::eq tag (cons 98 (cons 101 (cons 110 (cons 99 (cons 104 (cons 45 (cons 102 (cons 117 (cons 110 (cons 99 (cons 116 (cons 105 (cons 111 (cons 110 (nil Nat)))))))))))))))) then (ctor Option.some [Route] (nth 27)) else (if (JsStr::eq tag (cons 115 (cons 116 (cons 97 (cons 116 (cons 101 (cons 45 (cons 101 (cons 110 (cons 117 (cons 109 (nil Nat)))))))))))) then (ctor Option.some [Route] (nth 28)) else (if (JsStr::eq tag (cons 99 (cons 97 (cons 108 (cons 108 (cons 45 (cons 101 (cons 100 (cons 103 (cons 101 (nil Nat))))))))))) then (ctor Option.some [Route] (nth 29)) else (if (JsStr::eq tag (cons 109 (cons 111 (cons 100 (cons 117 (cons 108 (cons 101 (nil Nat)))))))) then (ctor Option.some [Route] (nth 30)) else (if (JsStr::eq tag (cons 110 (cons 112 (cons 109 (cons 45 (cons 112 (cons 97 (cons 99 (cons 107 (cons 97 (cons 103 (cons 101 (nil Nat))))))))))))) then (ctor Option.some [Route] (nth 31)) else (ctor Option.none [Route])))))))))))))))))))))))))))))))))
+}
+
+definition{name: requestLimit, parameters: [], result: Nat, body: 385}
+
+definition{
+  name: codesFrom,
+  parameters: [value : Bytes, offset : Nat, remaining : Nat],
+  result: (List Nat),
+  body: (match remaining
+    | Nat.zero => (nil Nat)
+    | Nat.succ rest => (match (Foundation.Bytes::byteAt value offset)
+      | Option.none => (nil Nat)
+      | Option.some byte => (cons (prim to_nat byte : Nat) (codesFrom value (offset + 1) rest)))),
+  recursive_argument: remaining
+}
+
+definition{
+  name: utf8From,
+  parameters: [bs : (List Nat), need : Nat, lo : Nat, hi : Nat],
+  result: Bool,
+  body: (match bs
+    | List.nil => (need =? 0)
+    | List.cons b rest => (match need
+      | Nat.zero => (if (b <? 128) then (utf8From rest 0 128 191) else (if ((194 <=? b) && (b <=? 223)) then (utf8From rest 1 128 191) else (if (b =? 224) then (utf8From rest 2 160 191) else (if (((225 <=? b) && (b <=? 236)) || ((238 <=? b) && (b <=? 239))) then (utf8From rest 2 128 191) else (if (b =? 237) then (utf8From rest 2 128 159) else (if (b =? 240) then (utf8From rest 3 144 191) else (if ((241 <=? b) && (b <=? 243)) then (utf8From rest 3 128 191) else (if (b =? 244) then (utf8From rest 3 128 143) else false))))))))
+      | Nat.succ more => (((lo <=? b) && (b <=? hi)) && (utf8From rest more 128 191)))),
+  recursive_argument: bs
+}
+
+definition{
+  name: splitFrom,
+  parameters: [bs : (List Nat), pos : Nat, start : Nat, current : (List Nat)],
+  result: (List Tag),
+  body: (match bs
+    | List.nil => (cons (record Tag {start := start, count := (prim subtract pos start : Nat), codes := (JsStr::rev current)}) (nil Tag))
+    | List.cons b rest => (if (b =? 10) then (cons (record Tag {start := start, count := (prim subtract pos start : Nat), codes := (JsStr::rev current)}) (splitFrom rest (pos + 1) (pos + 1) (nil Nat))) else (splitFrom rest (pos + 1) start (cons b current)))),
+  recursive_argument: bs
+}
+
+definition{
+  name: agree,
+  parameters: [lead : Route, rest : (List Tag)],
+  result: Verdict,
+  body: (match rest
+    | List.nil => (ctor Verdict.Routed lead)
+    | List.cons tag more => (match (project tag codes)
+      | List.nil => (ctor Verdict.BlankFact)
+      | List.cons c cs => (match (routeOf (project tag codes))
+        | Option.none => (ctor Verdict.UnknownFact tag)
+        | Option.some route => (if ((project route index) =? (project lead index)) then (agree lead more) else (ctor Verdict.Ambiguous lead route))))),
+  recursive_argument: rest
+}
+
+definition{
+  name: classify,
+  parameters: [tags : (List Tag)],
+  result: Verdict,
+  body: (match tags
+    | List.nil => (ctor Verdict.Empty)
+    | List.cons tag rest => (match (project tag codes)
+      | List.nil => (ctor Verdict.BlankFact)
+      | List.cons c cs => (match (routeOf (project tag codes))
+        | Option.none => (ctor Verdict.UnknownFact tag)
+        | Option.some route => (agree route rest))))
+}
+
+definition{
+  name: verdictOf,
+  parameters: [request : Bytes],
+  result: Verdict,
+  body: (if ((Foundation.Bytes::byteLength request) =? 0) then (ctor Verdict.Empty) else (if ((requestLimit) <? (Foundation.Bytes::byteLength request)) then (ctor Verdict.TooLarge) else (if (utf8From (codesFrom request 0 (Foundation.Bytes::byteLength request)) 0 128 191) then (classify (splitFrom (codesFrom request 0 (Foundation.Bytes::byteLength request)) 0 0 (nil Nat))) else (ctor Verdict.InvalidUtf8))))
+}
+
+definition{
+  name: render,
+  parameters: [request : Bytes, verdict : Verdict],
+  result: Bytes,
+  body: (match verdict
+    | Verdict.Routed route => (project route answer)
+    | Verdict.Empty => 0x6572726f7220656d707479
+    | Verdict.TooLarge => 0x6572726f7220746f6f2d6c61726765
+    | Verdict.InvalidUtf8 => 0x6572726f7220696e76616c69642d75746638
+    | Verdict.BlankFact => 0x6572726f7220626c616e6b2d66616374
+    | Verdict.UnknownFact tag => (match (Foundation.Bytes::sliceBytes request (project tag start) (project tag count))
+      | Option.none => 0x7265667573656420756e6b6e6f776e2d666163740a6661637420
+      | Option.some echoed => (Foundation.Bytes::appendBytes 0x7265667573656420756e6b6e6f776e2d666163740a6661637420 echoed))
+    | Verdict.Ambiguous lead other => (Foundation.Bytes::appendBytes (Foundation.Bytes::appendBytes 0x7265667573656420616d626967756f75730a (project lead factLine)) (Foundation.Bytes::appendBytes 0x0a (project other factLine))))
+}
+
+definition{
+  name: dispatch,
+  parameters: [request : Bytes],
+  result: Bytes,
+  body: (render request (verdictOf request))
+}
+
+definition{
+  name: homeFrom,
+  parameters: [table : (List Route)],
+  result: Bool,
+  body: (match table
+    | List.nil => true
+    | List.cons head rest => ((match (routeOf (project head fact)) | Option.none => false | Option.some found => ((project found index) =? (project head index))) && (homeFrom rest))),
+  recursive_argument: table
+}
+
+definition{
+  name: refusedAgainst,
+  parameters: [lead : Route, table : (List Route)],
+  result: Bool,
+  body: (match table
+    | List.nil => true
+    | List.cons other rest => ((if ((project other index) =? (project lead index)) then true else (match (classify (cons (record Tag {start := 0, count := 0, codes := (project lead fact)}) (cons (record Tag {start := 0, count := 0, codes := (project other fact)}) (nil Tag))))
+      | Verdict.Ambiguous a b => (((project a index) =? (project lead index)) && ((project b index) =? (project other index)))
+      | Verdict.Routed r => false
+      | Verdict.Empty => false
+      | Verdict.TooLarge => false
+      | Verdict.InvalidUtf8 => false
+      | Verdict.BlankFact => false
+      | Verdict.UnknownFact t => false)) && (refusedAgainst lead rest))),
+  recursive_argument: table
+}
+
+definition{
+  name: pairsFrom,
+  parameters: [table : (List Route)],
+  result: Bool,
+  body: (match table
+    | List.nil => true
+    | List.cons head rest => ((refusedAgainst head (routes)) && (pairsFrom rest))),
+  recursive_argument: table
+}
+
+definition{
+  name: indexedFrom,
+  parameters: [table : (List Route), k : Nat],
+  result: Bool,
+  body: (match table
+    | List.nil => (k =? 32)
+    | List.cons head rest => (((project head index) =? k) && (indexedFrom rest (k + 1)))),
+  recursive_argument: table
+}
+
+theorem{
+  name: every_fact_routes_home,
+  parameters: [],
+  statement: ((homeFrom (routes)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: route_indexes_are_positions,
+  parameters: [],
+  statement: ((indexedFrom (routes) 0) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: every_pair_of_routes_is_refused_as_ambiguous,
+  parameters: [],
+  statement: ((pairsFrom (routes)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_1,
+  parameters: [],
+  statement: ((dispatch 0x66756e6374696f6e2d626f6479) = 0x726f75746520554a2d5231330a666163742066756e6374696f6e2d626f64790a7265636f7264204c65784c65616e2e646566696e6974696f6e0a6661636574206265686176696f72),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_2,
+  parameters: [],
+  statement: ((dispatch 0x66732d757365) = 0x726f75746520554a2d5231370a666163742066732d7573650a7265636f726420466f756e646174696f6e2e5365633a3a41737365740a666163657420736563),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_3,
+  parameters: [],
+  statement: ((dispatch 0x6d6f64756c650a6d6f64756c65) = 0x726f75746520554a2d5233310a66616374206d6f64756c650a7265636f726420466f756e646174696f6e2e417263683a3a4f706d5468696e670a66616365742064657369676e),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_4,
+  parameters: [],
+  statement: ((dispatch 0x) = 0x6572726f7220656d707479),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_5,
+  parameters: [],
+  statement: ((dispatch 0x66756e6374696f6e2d626f64790a) = 0x6572726f7220626c616e6b2d66616374),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_6,
+  parameters: [],
+  statement: ((dispatch 0x676f726f7574696e65) = 0x7265667573656420756e6b6e6f776e2d666163740a6661637420676f726f7574696e65),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_7,
+  parameters: [],
+  statement: ((dispatch 0x6d6f64756c650a676f726f7574696e65) = 0x7265667573656420756e6b6e6f776e2d666163740a6661637420676f726f7574696e65),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_8,
+  parameters: [],
+  statement: ((dispatch 0x66732d7573650a6e65742d757365) = 0x7265667573656420616d626967756f75730a666163742066732d7573650a66616374206e65742d757365),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_9,
+  parameters: [],
+  statement: ((dispatch 0xff) = 0x6572726f7220696e76616c69642d75746638),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: answers_vector_10,
+  parameters: [],
+  statement: ((dispatch 0x6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a6578706f72742d66756e6374696f6e0a) = 0x6572726f7220746f6f2d6c61726765),
+  proof: decide{},
+  axioms: []
+}
+\end{semanticmodule}
+\end{lexlean}

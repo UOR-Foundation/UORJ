@@ -1,0 +1,122 @@
+# model/ids.toml --- the conformance ID register.
+#
+# Every ID this repository claims, in one place, so that nothing is referenced
+# without being defined. `CONFORMANCE.md` is generated from this file, and
+# `prism-code build` writes it; `prism-code check` refuses one that is not that
+# generation byte for byte (R1).
+#
+# `level` is the honesty level (R2):
+#   some-true  a fact reproduced from an authority; not established here
+#   build      constructed here and proved by Lean's kernel
+#   open       measured and reported, never asserted
+#
+# Every row has a scenario in `features/suites/`, tagged with its ID and level
+# (R3). A `build` row names its evidence in `theorems`: each a theorem of the
+# model in `app/src/`, written `Module.name`. `prism-code check` refuses the row
+# unless every theorem it names is stated by the model and proved by Lean's
+# kernel, within its declared axioms, in that same check. There is no "pending"
+# state: a capability that is not built does not get a row.
+#
+# A row that specifies a public failure declares it (R5):
+#
+#   failure   the exact response the application gives when it refuses, as text
+#   negative  the ID of the `build` row whose theorems prove the refusal's
+#             condition; this row's own ID when the row is that claim
+#
+# Its scenario is also tagged `@rejects`, and `prism-code build` refuses the row
+# unless it replays at least one acceptance vector whose response is exactly the
+# `failure` text.
+#
+# A capability starts with a row here, then its scenario, then the theorem and
+# the acceptance vectors that are its evidence, in the order `AGENTS.md` sets out.
+
+spec = "template/2"
+
+# The UJ rows are UOJS's own Prism model in app/: the route table of
+# model/routes.toml, every refusal it answers, the runtime models of
+# JavaScript's numbers and strings, and the lift of model/first.js.
+# `node src/uojs/cli.mjs model` writes the model from model/routes.toml and
+# model/first.js, and writes the theorems of UJ-09 below, which grow with the
+# lift; every other line of this file is authored.
+
+[[id]]
+id = "UJ-01"
+level = "build"
+suite = "routes"
+statement = "UOJS's application answers every JavaScript fact kind of model/routes.toml with its route, its Prism record and its facet"
+theorems = ["App.answers_with_the_route_table", "Routes.answers_vector_1", "Routes.answers_vector_2", "Routes.answers_vector_3"]
+
+[[id]]
+id = "UJ-02"
+level = "build"
+suite = "routes"
+statement = "The route table is total and unambiguous: every fact kind routes to its own row, every row's index is its position, and any two kinds naming different routes are refused as ambiguous, over the whole table"
+theorems = ["Routes.every_fact_routes_home", "Routes.route_indexes_are_positions", "Routes.every_pair_of_routes_is_refused_as_ambiguous"]
+
+[[id]]
+id = "UJ-03"
+level = "build"
+suite = "routes"
+statement = "An empty request is refused"
+theorems = ["Routes.answers_vector_4"]
+failure = "error empty"
+negative = "UJ-03"
+
+[[id]]
+id = "UJ-04"
+level = "build"
+suite = "routes"
+statement = "A request with a blank line is refused"
+theorems = ["Routes.answers_vector_5"]
+failure = "error blank-fact"
+negative = "UJ-04"
+
+[[id]]
+id = "UJ-05"
+level = "build"
+suite = "routes"
+statement = "A tag no route names is refused and echoed, wherever it stands in the request"
+theorems = ["Routes.answers_vector_6", "Routes.answers_vector_7"]
+failure = "refused unknown-fact\nfact goroutine"
+negative = "UJ-05"
+
+[[id]]
+id = "UJ-06"
+level = "build"
+suite = "routes"
+statement = "Two known tags naming different routes are refused as ambiguous, naming both"
+theorems = ["Routes.answers_vector_8", "Routes.every_pair_of_routes_is_refused_as_ambiguous"]
+failure = "refused ambiguous\nfact fs-use\nfact net-use"
+negative = "UJ-06"
+
+[[id]]
+id = "UJ-07"
+level = "build"
+suite = "routes"
+statement = "A request that is not well-formed UTF-8 is refused"
+theorems = ["Routes.answers_vector_9"]
+failure = "error invalid-utf8"
+negative = "UJ-07"
+
+[[id]]
+id = "UJ-08"
+level = "build"
+suite = "routes"
+statement = "A request longer than the request naming every fact kind once is refused"
+theorems = ["Routes.answers_vector_10"]
+failure = "error too-large"
+negative = "UJ-08"
+
+[[id]]
+id = "UJ-10"
+level = "build"
+suite = "runtime"
+statement = "JsNum and JsStr, the models of JavaScript's safe integers and strings, answer as Node does on the sign of a remainder, negative zero, the edge of the safe integers, length in UTF-16 code units, order by code unit, trim over ECMAScript's white space, and the text of a negative number"
+theorems = ["JsNum.remainder_takes_the_sign_of_the_dividend", "JsNum.negative_zero_is_zero", "JsNum.the_largest_safe_integer_is_safe_and_its_successor_is_not", "JsStr.length_counts_utf16_code_units", "JsStr.order_compares_code_units_not_code_points", "JsStr.trim_removes_the_byte_order_mark_and_keeps_the_next_line_character", "JsStr.a_negative_number_prints_with_its_sign"]
+
+[[id]]
+id = "UJ-09"
+level = "build"
+suite = "lift"
+statement = "Every function of model/first.js that the lift admits is a LexLean definition over the JsNum and JsStr models that answers, on every sampled input, what Node answered"
+theorems = ["Lifted.v_js_first_js_Padding_needed_1", "Lifted.v_js_first_js_Padding_needed_2", "Lifted.v_js_first_js_Padding_needed_3", "Lifted.v_js_first_js_Padding_needed_4", "Lifted.v_js_first_js_Padding_needed_5", "Lifted.v_js_first_js_Padding_needed_6", "Lifted.v_js_first_js_Padding_needed_7", "Lifted.v_js_first_js_Padding_needed_8", "Lifted.v_js_first_js_Padding_needed_9", "Lifted.v_js_first_js_Padding_needed_10", "Lifted.v_js_first_js_Padding_needed_11", "Lifted.v_js_first_js_Padding_needed_12", "Lifted.v_js_first_js_clamp_1", "Lifted.v_js_first_js_clamp_2", "Lifted.v_js_first_js_clamp_3", "Lifted.v_js_first_js_clamp_4", "Lifted.v_js_first_js_clamp_5", "Lifted.v_js_first_js_clamp_6", "Lifted.v_js_first_js_clamp_7", "Lifted.v_js_first_js_clamp_8", "Lifted.v_js_first_js_clamp_9", "Lifted.v_js_first_js_clamp_10", "Lifted.v_js_first_js_clamp_11", "Lifted.v_js_first_js_clamp_12", "Lifted.v_js_first_js_distance_1", "Lifted.v_js_first_js_distance_2", "Lifted.v_js_first_js_distance_3", "Lifted.v_js_first_js_distance_4", "Lifted.v_js_first_js_distance_5", "Lifted.v_js_first_js_distance_6", "Lifted.v_js_first_js_distance_7", "Lifted.v_js_first_js_distance_8", "Lifted.v_js_first_js_distance_9", "Lifted.v_js_first_js_distance_10", "Lifted.v_js_first_js_distance_11", "Lifted.v_js_first_js_distance_12", "Lifted.v_js_first_js_isSpecialToken_1", "Lifted.v_js_first_js_isSpecialToken_2", "Lifted.v_js_first_js_isSpecialToken_3", "Lifted.v_js_first_js_isSpecialToken_4", "Lifted.v_js_first_js_isSpecialToken_5", "Lifted.v_js_first_js_isSpecialToken_6", "Lifted.v_js_first_js_isSpecialToken_7", "Lifted.v_js_first_js_isSpecialToken_8", "Lifted.v_js_first_js_isSpecialToken_9", "Lifted.v_js_first_js_isSpecialToken_10", "Lifted.v_js_first_js_isSpecialToken_11", "Lifted.v_js_first_js_isSpecialToken_12", "Lifted.v_js_first_js_parity_1", "Lifted.v_js_first_js_parity_2", "Lifted.v_js_first_js_parity_3", "Lifted.v_js_first_js_parity_4", "Lifted.v_js_first_js_parity_5", "Lifted.v_js_first_js_parity_6", "Lifted.v_js_first_js_parity_7", "Lifted.v_js_first_js_parity_8", "Lifted.v_js_first_js_parity_9", "Lifted.v_js_first_js_parity_10", "Lifted.v_js_first_js_parity_11", "Lifted.v_js_first_js_parity_12", "Lifted.v_js_first_js_pluralize_1", "Lifted.v_js_first_js_pluralize_2", "Lifted.v_js_first_js_pluralize_3", "Lifted.v_js_first_js_pluralize_4", "Lifted.v_js_first_js_pluralize_5", "Lifted.v_js_first_js_pluralize_6", "Lifted.v_js_first_js_pluralize_7", "Lifted.v_js_first_js_pluralize_8", "Lifted.v_js_first_js_pluralize_9", "Lifted.v_js_first_js_pluralize_10", "Lifted.v_js_first_js_pluralize_11", "Lifted.v_js_first_js_pluralize_12", "Lifted.v_js_first_js_safeIndex_1", "Lifted.v_js_first_js_safeIndex_2", "Lifted.v_js_first_js_safeIndex_3", "Lifted.v_js_first_js_safeIndex_4", "Lifted.v_js_first_js_safeIndex_5", "Lifted.v_js_first_js_safeIndex_6", "Lifted.v_js_first_js_safeIndex_7", "Lifted.v_js_first_js_safeIndex_8", "Lifted.v_js_first_js_safeIndex_9", "Lifted.v_js_first_js_safeIndex_10", "Lifted.v_js_first_js_safeIndex_11", "Lifted.v_js_first_js_safeIndex_12", "Lifted.v_js_first_js_tokenLabel_1", "Lifted.v_js_first_js_tokenLabel_2", "Lifted.v_js_first_js_tokenLabel_3", "Lifted.v_js_first_js_tokenLabel_4", "Lifted.v_js_first_js_tokenLabel_5", "Lifted.v_js_first_js_tokenLabel_6", "Lifted.v_js_first_js_tokenLabel_7", "Lifted.v_js_first_js_tokenLabel_8", "Lifted.v_js_first_js_tokenLabel_9", "Lifted.v_js_first_js_tokenLabel_10", "Lifted.v_js_first_js_tokenLabel_11", "Lifted.v_js_first_js_tokenLabel_12"]

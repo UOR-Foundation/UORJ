@@ -1,0 +1,161 @@
+\begin{lexlean}{JsStr}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{JsNum}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: eq,
+  parameters: [a : (List Nat), b : (List Nat)],
+  result: Bool,
+  body: (match a
+    | List.nil => (match b | List.nil => true | List.cons y ys => false)
+    | List.cons x xs => (match b | List.nil => false | List.cons y ys => ((x =? y) && (eq xs ys)))),
+  recursive_argument: a
+}
+
+definition{
+  name: lt,
+  parameters: [a : (List Nat), b : (List Nat)],
+  result: Bool,
+  body: (match a
+    | List.nil => (match b | List.nil => false | List.cons y ys => true)
+    | List.cons x xs => (match b | List.nil => false | List.cons y ys => (if (x <? y) then true else (if (y <? x) then false else (lt xs ys))))),
+  recursive_argument: a
+}
+
+definition{
+  name: truthy,
+  parameters: [a : (List Nat)],
+  result: Bool,
+  body: (match a | List.nil => false | List.cons x xs => true)
+}
+
+definition{
+  name: len,
+  parameters: [a : (List Nat)],
+  result: JsNum::Value,
+  body: (JsNum::lit (prim length a : Nat))
+}
+
+definition{
+  name: concat,
+  parameters: [a : (List Nat), b : (List Nat)],
+  result: (List Nat),
+  body: (prim append a b : (List Nat))
+}
+
+definition{
+  name: startsWith,
+  parameters: [s : (List Nat), p : (List Nat)],
+  result: Bool,
+  body: (match p
+    | List.nil => true
+    | List.cons y ys => (match s | List.nil => false | List.cons x xs => ((x =? y) && (startsWith xs ys)))),
+  recursive_argument: p
+}
+
+definition{
+  name: includes,
+  parameters: [s : (List Nat), p : (List Nat)],
+  result: Bool,
+  body: (match s
+    | List.nil => (startsWith (nil Nat) p)
+    | List.cons x xs => ((startsWith (cons x xs) p) || (includes xs p))),
+  recursive_argument: s
+}
+
+definition{
+  name: revOnto,
+  parameters: [s : (List Nat), acc : (List Nat)],
+  result: (List Nat),
+  body: (match s | List.nil => acc | List.cons x xs => (revOnto xs (cons x acc))),
+  recursive_argument: s
+}
+
+definition{
+  name: rev,
+  parameters: [s : (List Nat)],
+  result: (List Nat),
+  body: (revOnto s (nil Nat))
+}
+
+definition{
+  name: endsWith,
+  parameters: [s : (List Nat), p : (List Nat)],
+  result: Bool,
+  body: (startsWith (rev s) (rev p))
+}
+
+definition{
+  name: isSpace,
+  parameters: [c : Nat],
+  result: Bool,
+  body: ((c =? 9) || ((c =? 10) || ((c =? 11) || ((c =? 12) || ((c =? 13) || ((c =? 32) || ((c =? 160) || ((c =? 5760) || ((c =? 8192) || ((c =? 8193) || ((c =? 8194) || ((c =? 8195) || ((c =? 8196) || ((c =? 8197) || ((c =? 8198) || ((c =? 8199) || ((c =? 8200) || ((c =? 8201) || ((c =? 8202) || ((c =? 8232) || ((c =? 8233) || ((c =? 8239) || ((c =? 8287) || ((c =? 12288) || (c =? 65279)))))))))))))))))))))))))
+}
+
+definition{
+  name: trimStart,
+  parameters: [s : (List Nat)],
+  result: (List Nat),
+  body: (match s | List.nil => (nil Nat) | List.cons x xs => (if (isSpace x) then (trimStart xs) else (cons x xs))),
+  recursive_argument: s
+}
+
+definition{
+  name: trim,
+  parameters: [s : (List Nat)],
+  result: (List Nat),
+  body: (rev (trimStart (rev (trimStart s))))
+}
+
+definition{
+  name: digits,
+  parameters: [n : Nat, fuel : Nat, acc : (List Nat)],
+  result: (List Nat),
+  body: (match fuel
+    | Nat.zero => acc
+    | Nat.succ rest => (if (n <? 10) then (cons (48 + n) acc) else (digits (prim quotient n 10 0 : Nat) rest (cons (48 + (prim remainder n 10 0 : Nat)) acc)))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: ofNum,
+  parameters: [v : JsNum::Value],
+  result: (List Nat),
+  body: (if (project v negative) then (cons 45 (digits (project v magnitude) ((project v magnitude) + 1) (nil Nat))) else (digits (project v magnitude) ((project v magnitude) + 1) (nil Nat)))
+}
+theorem{
+  name: length_counts_utf16_code_units,
+  parameters: [],
+  statement: ((JsNum::eq (len (cons 55357 (cons 56832 (nil Nat)))) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: order_compares_code_units_not_code_points,
+  parameters: [],
+  statement: (((lt (cons 90 (nil Nat)) (cons 97 (nil Nat))) && (lt (cons 55357 (cons 56832 (nil Nat))) (cons 65281 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: trim_removes_the_byte_order_mark_and_keeps_the_next_line_character,
+  parameters: [],
+  statement: (((eq (trim (cons 65279 (cons 97 (cons 32 (nil Nat))))) (cons 97 (nil Nat))) && (eq (trim (cons 133 (cons 97 (nil Nat)))) (cons 133 (cons 97 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: a_negative_number_prints_with_its_sign,
+  parameters: [],
+  statement: ((eq (ofNum (JsNum::litNeg 120)) (cons 45 (cons 49 (cons 50 (cons 48 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+\end{semanticmodule}
+\end{lexlean}
