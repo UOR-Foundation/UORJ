@@ -8,4 +8,8 @@ Do not publish vulnerability details in a public issue. Use the affected reposit
 
 ## Response
 
-Follow Foundation triage and disclosure procedures. Repository-specific incident delegation and supported-version commitments remain NOT_ESTABLISHED. Preserve existing product qualification for fixes.
+Follow Foundation triage and disclosure procedures. Repository-specific incident delegation remains NOT_ESTABLISHED. Preserve existing product qualification for fixes.
+
+## Supported versions
+
+Repository-specific supported-version commitments and security-fix policy remain NOT_ESTABLISHED; obtain authenticated decisions before claiming support.
