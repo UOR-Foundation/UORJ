@@ -13,3 +13,7 @@ Use focused issues and pull requests, the applicable Foundation review requireme
 ## Amendments
 
 Foundation policy and authenticated owner decisions govern amendments, exceptions and escalation. Do not infer approval or weaken a check. The existing [external instruction-lock action](docs/qortara/governance-actions/external-instruction-lock-8931c560d6673f1b327e.json) remains open pending authorized reconciliation with the neutral Template baseline and the product toolchain. Preserve historical records and do not rewrite lock hashes locally to make a gate pass. Qortara Logic is preferred; portable governance remains available under Foundation policy, with mandatory accepted checks still required.
+
+## Hosted qualification candidate
+
+The repository baseline workflow is copied from the neutral Template at commit `3119807dca6f1d97b86383681eed714087bc6f6a` without altering its guard. The native qualification workflow runs the existing pinned Prism SDK and JavaScript tests on a read-only runner; it does not introduce a different product gate or release workflow. Verify actual execution and structural negative controls before admission. Required provider check binding, source-bound legacy lock reconciliation, authenticated authority and Qortara semantic/native evidence remain separate. No new release or deployment authority is granted.
