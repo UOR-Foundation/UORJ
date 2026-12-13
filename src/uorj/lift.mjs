@@ -624,7 +624,22 @@ function reach(node) {
   return { free: [...read].filter((name) => !bound.has(name)), flags: [...flags].sort() };
 }
 
-function route(fn, imports) {
+/**
+ * The packages the nearest package.json above dir declares, or null when there is none. A bare import that names
+ * none of them is an alias of the project's own files (a tsconfig path), not a foreign package.
+ */
+function declaredPackages(dir) {
+  for (let at = dir; ; at = path.dirname(at)) {
+    const file = path.join(at, 'package.json');
+    if (fs.existsSync(file)) {
+      const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+      return new Set(['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'].flatMap((k) => Object.keys(pkg[k] ?? {})));
+    }
+    if (path.dirname(at) === at) return null;
+  }
+}
+
+function route(fn, imports, declared) {
   const { free, flags } = reach(fn.node);
   const foreign = new Set(), effect = new Set(flags);
   for (const name of free) {
@@ -632,7 +647,10 @@ function route(fn, imports) {
     if (from !== undefined) {
       const bare = from.replace(/^node:/, '').split('/')[0];
       if (from.startsWith('node:') || bare in NODE_BUILTINS) effect.add(`${NODE_BUILTINS[bare] ?? 'Host'} effect: node:${bare}`);
-      else if (!/^[./#]/.test(from)) foreign.add(from.startsWith('@') ? from.split('/').slice(0, 2).join('/') : bare);
+      else if (!/^[./#]/.test(from)) {
+        const pkg = from.startsWith('@') ? from.split('/').slice(0, 2).join('/') : bare;
+        if (declared === null || declared.has(pkg)) foreign.add(pkg);
+      }
     } else if (Object.hasOwn(EFFECT_GLOBALS, name)) effect.add(`${EFFECT_GLOBALS[name]} effect: ${name}`);
   }
   if (foreign.size) return { kind: 'foreign', detail: `uses ${[...foreign].sort()[0]}, a package with no LexLean model` };
@@ -669,6 +687,7 @@ const OPTIONS = { allowJs: true, checkJs: true, noEmit: true, strict: true, targ
 export function liftTree(root, vectors = 12) {
   const files = filesUnder(root);
   const base = fs.statSync(root).isFile() ? path.dirname(path.resolve(root)) : path.resolve(root);
+  const declared = declaredPackages(base);
   const program = ts.createProgram(files, OPTIONS);
   const checker = program.getTypeChecker();
   const rows = [], all = [], used = new Set();
@@ -686,7 +705,7 @@ export function liftTree(root, vectors = 12) {
     const verdict = new Map(), lifted = new Map();
     let pending = [];
     for (const fn of fns) {
-      const routed = route(fn, imports);
+      const routed = route(fn, imports, declared);
       if (routed) verdict.set(fn, routed); else pending.push(fn);
     }
     for (let progress = true; progress;) {
