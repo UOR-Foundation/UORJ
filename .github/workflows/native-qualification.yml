@@ -42,14 +42,3 @@ jobs:
         run: npx --yes prism-code@0.11.14 check
       - name: Refuse generated source drift
         run: git diff --exit-code -- .
-      - name: Record regenerated public source for repair review
-        if: failure()
-        shell: bash
-        run: |
-          set -euo pipefail
-          for file in app/src/JsValue.lex.tex model/ids.toml CONFORMANCE.md; do
-            test -f "$file"
-            printf 'GENERATED_BEGIN:%s:%s\n' "$file" "$(git hash-object "$file")"
-            base64 -w 76 "$file" | sed 's/^/GENERATED_DATA:/'
-            printf 'GENERATED_END:%s\n' "$file"
-          done

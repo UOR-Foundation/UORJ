@@ -602,15 +602,24 @@ definition{
 }
 
 definition{
-  name: codePoints,
-  parameters: [s : (List Nat)],
+  name: codePointsF,
+  parameters: [fuel : Nat, s : (List Nat)],
   result: Value,
-  body: (match s
+  body: (match fuel
+    | Nat.zero => (ctor Value.Nil)
+    | Nat.succ f => (match s
     | List.nil => (ctor Value.Nil)
     | List.cons c r => (match r
       | List.nil => (ctor Value.Cons (ctor Value.Str (cons c (nil Nat))) (ctor Value.Nil))
-      | List.cons d rr => (if (((55296 <=? c) && (c <? 56320)) && ((56320 <=? d) && (d <? 57344))) then (ctor Value.Cons (ctor Value.Str (cons c (cons d (nil Nat)))) (codePoints rr)) else (ctor Value.Cons (ctor Value.Str (cons c (nil Nat))) (codePoints r))))),
-  recursive_argument: s
+      | List.cons d rr => (if (((55296 <=? c) && (c <? 56320)) && ((56320 <=? d) && (d <? 57344))) then (ctor Value.Cons (ctor Value.Str (cons c (cons d (nil Nat)))) (codePointsF f rr)) else (ctor Value.Cons (ctor Value.Str (cons c (nil Nat))) (codePointsF f r)))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: codePoints,
+  parameters: [s : (List Nat)],
+  result: Value,
+  body: (codePointsF ((prim length s : Nat) + 1) s)
 }
 
 definition{
@@ -833,6 +842,22 @@ theorem{
   name: a_string_iterates_by_code_point,
   parameters: [],
   statement: ((same (iter (ctor Value.Str (cons 97 (cons 55357 (cons 56832 (nil Nat)))))) (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 55357 (cons 56832 (nil Nat)))) (ctor Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: iteration_preserves_isolated_surrogates_and_pairs,
+  parameters: [],
+  statement: ((same (iter (ctor Value.Str (cons 55296 (cons 97 (cons 56320 (cons 55357 (cons 56832 (cons 55296 (nil Nat))))))))) (ctor Value.Cons (ctor Value.Str (cons 55296 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 56320 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 55357 (cons 56832 (nil Nat)))) (ctor Value.Cons (ctor Value.Str (cons 55296 (nil Nat))) (ctor Value.Nil))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: iteration_empty_string_is_empty,
+  parameters: [],
+  statement: ((same (iter (ctor Value.Str (nil Nat))) (ctor Value.Nil)) = true),
   proof: decide{},
   axioms: []
 }
