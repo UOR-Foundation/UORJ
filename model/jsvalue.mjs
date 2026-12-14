@@ -160,11 +160,14 @@ ${CTORS.map(([c, f]) => `    {name: ${c}, fields: [${f.join(', ')}]}`).join(',\n
   out.push(def('indexOf', 'l : Value, v : Value', 'JsNum::Value', '(indexFrom l v 0)'));
 
   // Iteration, for-of: an array its elements, a string its code points (a surrogate pair is one).
-  out.push(def('codePoints', 's : (List Nat)', 'Value', `(match s
+  out.push(def('codePointsF', 'fuel : Nat, s : (List Nat)', 'Value', `(match fuel
+    | Nat.zero => (ctor Value.Nil)
+    | Nat.succ f => (match s
     | List.nil => (ctor Value.Nil)
     | List.cons c r => (match r
       | List.nil => (ctor Value.Cons (ctor Value.Str (cons c (nil Nat))) (ctor Value.Nil))
-      | List.cons d rr => (if (((55296 <=? c) && (c <? 56320)) && ((56320 <=? d) && (d <? 57344))) then (ctor Value.Cons (ctor Value.Str (cons c (cons d (nil Nat)))) (codePoints rr)) else (ctor Value.Cons (ctor Value.Str (cons c (nil Nat))) (codePoints r)))))`, 's'));
+      | List.cons d rr => (if (((55296 <=? c) && (c <? 56320)) && ((56320 <=? d) && (d <? 57344))) then (ctor Value.Cons (ctor Value.Str (cons c (cons d (nil Nat)))) (codePointsF f rr)) else (ctor Value.Cons (ctor Value.Str (cons c (nil Nat))) (codePointsF f r))))))`, 'fuel'));
+  out.push(def('codePoints', 's : (List Nat)', 'Value', '(codePointsF ((prim length s : Nat) + 1) s)'));
   out.push(def('iter', 'v : Value', 'Value', match('v', { Str: (s) => `(codePoints ${s})`, Nil: 'v', Cons: 'v' }, '(ctor Value.Nil)')));
 
   // Text, as String(v) writes it (mode 0), as join writes an element, null and undefined as nothing (mode 2), and a
@@ -226,6 +229,8 @@ ${CTORS.map(([c, f]) => `    {name: ${c}, fields: [${f.join(', ')}]}`).join(',\n
   T.push(theorem('typeof_null_is_object', `(JsStr::eq (typeOf (ctor Value.Null)) ${codes('object')})`));
   T.push(theorem('typeof_an_array_is_object', `(JsStr::eq (typeOf ${arr(vNum(1))}) ${codes('object')})`));
   T.push(theorem('a_string_iterates_by_code_point', `(same (iter ${vStr('a😀')}) ${arr(vStr('a'), vStr('😀'))})`));
+  T.push(theorem('iteration_preserves_isolated_surrogates_and_pairs', `(same (iter ${vStr('\ud800a\udc00😀\ud800')}) ${arr(...Array.from('\ud800a\udc00😀\ud800', vStr))})`));
+  T.push(theorem('iteration_empty_string_is_empty', '(same (iter (ctor Value.Str (nil Nat))) (ctor Value.Nil))'));
   T.push(theorem('a_strings_length_counts_code_units', `(same (prop ${vStr('a😀')} ${length}) ${vNum(3)})`));
   T.push(theorem('join_writes_null_and_undefined_as_nothing', `(JsStr::eq (join ${arr(vNum(1), '(ctor Value.Null)', U, vStr('x'))} ${codes('-')}) ${codes('1---x')})`));
   T.push(theorem('string_of_a_nested_array_joins_with_commas', `(JsStr::eq (text ${arr(vNum(1), arr(vNum(2), vNum(3)))}) ${codes('1,2,3')})`));
