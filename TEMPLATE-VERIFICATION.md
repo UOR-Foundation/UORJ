@@ -56,3 +56,9 @@ parameter is in turn the least, the middle and the greatest, then zero, then
 small and wide values. Against it the defect is refused on 3 vectors. This is
 why a lifted function is reported as kernel-checked against Node on N sampled
 inputs, and never as proved.
+
+### Surrogate-aware string iteration (UJ-11)
+
+Qualification of commit `84b11785f3c0c757ad8e3b1c9d106300a0a9e8ab`: [native qualification run 49184963617](https://github.com/UOR-Foundation/UORJ/actions/runs/49184963617), job `151306353034`. The pinned SDK 0.11.14 build proved 261/261 theorems and replayed 42/42 acceptance vectors; JavaScript tests passed 14/14. Generated source drift was rejected by an explicit clean-diff gate.
+
+The permanent negative test replaces the unique low-surrogate range predicate `((56320 <=? d) && (d <? 57344))` in a temporary working copy of `app/src/JsValue.lex.tex` with `false`. `npx --yes prism-code@0.11.14 check --json` returned nonzero: 259/261 theorems verified, `proof.rejected` for `a_string_iterates_by_code_point` and `iteration_preserves_isolated_surrogates_and_pairs` (kernel declaration type mismatch). The job requires both diagnostics, restores the original bytes, checks equality, and reruns the pinned SDK check. Restored result: 261/261, clean tracked diff. The JavaScript regression independently exercises the same mutation. This demonstrates rejection of the specific planted defect, not exhaustive Unicode correctness.

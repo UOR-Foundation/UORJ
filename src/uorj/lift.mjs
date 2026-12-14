@@ -9,12 +9,17 @@
 //
 // The reader is the TypeScript compiler: its parser gives the tree of a .js or .ts file alike, and its checker
 // gives each parameter the type its JSDoc or annotation states. The lift reads top-level functions, and methods
-// that never touch `this`, whose parameters are number, string or boolean, with bodies of const and let,
-// assignment to a local, if/else and return over:
+// that never touch `this`, with bodies of const and let, assignment to a local, if/else and return over:
 //   number   integer literals, + - *, % by a non-zero literal, unary -, comparisons, Math.abs, Math.min and
 //            Math.max of two, Math.sign, and Math.floor, ceil, round and trunc (the identity on integers)
-//   boolean  && || !, === and !==, conditional expressions, the truth of a number or a string
+//   boolean  && || !, === and !==, conditional expressions, the truth of any value
 //   string   literals, +, templates, comparisons, length, startsWith, endsWith, includes, trim, String()
+//   value    anything the checker cannot give one of those three types: an untyped or optional parameter, an
+//            array or a plain object, null and undefined. It is a JsValue, and reads as JavaScript reads it:
+//            x.name, x[i], x?.name, a ?? b, typeof, Array.isArray, Object.keys, values and entries, an array's
+//            length, includes, indexOf and join, and push or a property write on an array or object the
+//            function made itself and never shares. Where the checker narrows a value (typeof x === 'number'),
+//            the lift uses the narrower type.
 // and calls of other lifted functions of the same module.
 //
 // A JavaScript number is an IEEE 754 binary64. This version does not model one: JsNum is an exact integer, and
@@ -24,10 +29,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { Replay } from './replay.mjs';
+import { jsValueText } from '../../model/jsvalue.mjs';
 
-export const NUM = 'Num', BOOL = 'Bool', STR = 'Str';
-const LEX_TYPE = { [NUM]: 'JsNum::Value', [BOOL]: 'Bool', [STR]: '(List Nat)' };
+const RUNTIME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../app/src');
+/** A replay holding the runtime models: JsNum and JsStr as the repository has them, JsValue as the model writes it. */
+function runtimeReplay() {
+  const r = new Replay();
+  for (const m of ['JsNum', 'JsStr']) r.load(m, fs.readFileSync(path.join(RUNTIME, `${m}.lex.tex`), 'utf8'));
+  r.load('JsValue', jsValueText().text);
+  return r;
+}
+
+export const NUM = 'Num', BOOL = 'Bool', STR = 'Str', DYN = 'Val';
+const LEX_TYPE = { [NUM]: 'JsNum::Value', [BOOL]: 'Bool', [STR]: '(List Nat)', [DYN]: 'JsValue::Value' };
 const K = ts.SyntaxKind;
 
 const NODE_BUILTINS = { fs: 'Fs', path: 'Fs', url: 'Fs', os: 'Host', child_process: 'Process', worker_threads: 'Thread', stream: 'Fs',
@@ -51,7 +68,9 @@ const sanitize = (name) => name.replace(/[^A-Za-z0-9]/g, '_');
 class Fn {
   constructor(rel, sf, node, qual, name, cls, top) {
     Object.assign(this, { rel, sf, node, qual, name, cls, top });
-    this.key = cls ? `${cls}.${name}` : name;
+    // A nested function is keyed by its qualified name: two closures of one name in different functions are two.
+    this.key = cls ? `${cls}.${name}` : top ? name : qual;
+    this.captures = [];
     this.params = []; this.ptypes = {}; this.rtype = null; this.lex = null; this.body = null;
     this.callees = new Set(); this.vectors = []; this.numeric = false;
   }
@@ -75,42 +94,92 @@ export function litStr(s) {
 const valueText = (v) => (typeof v === 'boolean' ? String(v) : typeof v === 'number' ? litNum(v) : litStr(v));
 const typeOf = (v) => (typeof v === 'boolean' ? BOOL : typeof v === 'number' ? NUM : typeof v === 'string' ? STR : null);
 
+/** A JavaScript value as a JsValue term, or null when the model holds no such value (NaN, a fraction, a function, a class instance). */
+export function jsValue(v, plain = Object.prototype) {
+  if (v === undefined) return '(JsValue::undef)';
+  if (v === null) return '(JsValue::null)';
+  if (typeof v === 'boolean') return `(JsValue::ofBool ${v})`;
+  if (typeof v === 'number') return Number.isSafeInteger(v) ? `(JsValue::ofNum ${litNum(v)})` : null;
+  if (typeof v === 'string') return `(JsValue::ofStr ${litStr(v)})`;
+  if (Array.isArray(v)) {
+    let out = '(ctor JsValue::Value.Nil)';
+    for (let i = v.length - 1; i >= 0; i -= 1) {
+      if (!(i in v)) return null;
+      const x = jsValue(v[i], plain);
+      if (x === null) return null;
+      out = `(ctor JsValue::Value.Cons ${x} ${out})`;
+    }
+    return out;
+  }
+  if (typeof v === 'object') {
+    const proto = Object.getPrototypeOf(v);
+    if (proto !== plain && proto !== null) return null;
+    if (Object.getOwnPropertySymbols(v).length) return null;
+    let out = '(ctor JsValue::Value.ObjEnd)';
+    const keys = Object.keys(v);
+    for (let i = keys.length - 1; i >= 0; i -= 1) {
+      const x = jsValue(v[keys[i]], plain);
+      if (x === null) return null;
+      out = `(ctor JsValue::Value.Entry ${litStr(keys[i])} ${x} ${out})`;
+    }
+    return out;
+  }
+  return null;
+}
+
+/** A term of type t as a JsValue. */
+function toDyn(text, t) {
+  if (t === DYN) return text;
+  return `(JsValue::${{ [NUM]: 'ofNum', [STR]: 'ofStr', [BOOL]: 'ofBool' }[t]} ${text})`;
+}
+/** A JsValue term as type t, where the checker says it holds one. */
+function fromDyn(text, t) {
+  return t === DYN ? text : `(JsValue::${{ [NUM]: 'asNum', [STR]: 'asStr', [BOOL]: 'asBool' }[t]} ${text})`;
+}
+
 function equalText(a, b, t) {
   if (t === NUM) return `(JsNum::eq ${a} ${b})`;
   if (t === STR) return `(JsStr::eq ${a} ${b})`;
+  if (t === DYN) return `(JsValue::same ${a} ${b})`;
   return `((${a} && ${b}) || ((not ${a}) && (not ${b})))`;
 }
 
 function truth(text, t) {
   if (t === BOOL) return text;
+  if (t === DYN) return `(JsValue::truthy ${text})`;
   if (t === STR) return `(JsStr::truthy ${text})`;
   return `(not (JsNum::eq ${text} (JsNum::lit 0)))`;
 }
 
 function toStr(text, t) {
   if (t === STR) return text;
+  if (t === DYN) return `(JsValue::text ${text})`;
   if (t === NUM) return `(JsStr::ofNum ${text})`;
   return `(if ${text} then ${litStr('true')} else ${litStr('false')})`;
 }
 
 // ---------------------------------------------------------------- types
 
-/** Num, Str or Bool for a checker type; null when the checker knows nothing; refused otherwise. */
-function classify(checker, type) {
+/**
+ * Num, Str or Bool for a checker type that is one of them; Val (a JsValue) for one the checker knows nothing of, an
+ * array, a plain object, null, undefined or a union; refused for what a JsValue does not hold.
+ */
+function classify(checker, type, depth = 0) {
   const F = ts.TypeFlags;
-  if (type.flags & (F.Any | F.Unknown)) return null;
+  if (type.flags & (F.Any | F.Unknown) || depth > 4) return DYN;
   if (type.flags & F.BooleanLike) return BOOL;
   if (type.flags & F.NumberLike) return NUM;
   if (type.flags & F.StringLike) return STR;
   if (type.flags & F.BigIntLike) refuse('bigint', 'bigint outside the lift: a bigint value');
   if (type.isUnion()) {
-    if (type.types.some((t) => t.flags & (F.Undefined | F.Null))) refuse('type', 'type outside the lift: a value that may be undefined or null');
-    const parts = new Set(type.types.map((t) => classify(checker, t)));
-    if (parts.size === 1 && !parts.has(null)) return [...parts][0];
-    refuse('type', 'type outside the lift: a union of different kinds of value');
+    const parts = new Set(type.types.map((t) => classify(checker, t, depth + 1)));
+    return parts.size === 1 ? [...parts][0] : DYN;
   }
-  if (type.flags & (F.Undefined | F.Null | F.Void)) refuse('type', 'type outside the lift: undefined or null');
-  if (checker.isArrayType(type) || checker.isTupleType(type)) refuse('array', 'array outside the lift: an array parameter');
+  if (type.flags & (F.Undefined | F.Null | F.Void)) return DYN;
+  if (checker.isArrayType(type) || checker.isTupleType(type)) {
+    for (const t of checker.getTypeArguments(type)) classify(checker, t, depth + 1);
+    return DYN;
+  }
   const name = type.symbol?.name ?? '';
   if (/^(Float|Int|Uint|BigInt|BigUint)\d+(Clamped)?Array$/.test(name)) refuse('typed-array', `typed array outside the lift: a ${name}`);
   if (name === 'Map' || name === 'Set' || name === 'WeakMap') refuse('map', `map outside the lift: a ${name}`);
@@ -119,7 +188,102 @@ function classify(checker, type) {
   if (type.getCallSignatures().length) refuse('closure', 'closure outside the lift: a function passed as a value');
   if (type.flags & F.TypeParameter) refuse('type', 'type outside the lift: a generic type parameter');
   if (type.isClass() || (type.symbol?.flags ?? 0) & ts.SymbolFlags.Class) refuse('object', 'object outside the lift: a class instance parameter');
-  refuse('object', 'object outside the lift: an object parameter');
+  if (type.flags & F.Object) {
+    for (const prop of checker.getPropertiesOfType(type)) {
+      const decl = prop.valueDeclaration ?? prop.declarations?.[0];
+      if (decl && (ts.isMethodSignature(decl) || ts.isMethodDeclaration(decl))) refuse('object', 'object outside the lift: an object with methods');
+      if (decl) classify(checker, checker.getTypeOfSymbolAtLocation(prop, decl), depth + 1);
+    }
+    return DYN;
+  }
+  refuse('type', 'type outside the lift: a kind of value the model does not hold');
+}
+
+/**
+ * What a sampled input of a type looks like: the sampler builds inputs of the declared type only, so every place
+ * the checker narrows a value holds on every vector. A type the checker knows nothing of is { any: true }.
+ */
+function shapeOf(checker, type, depth = 0) {
+  const F = ts.TypeFlags;
+  if (depth > 3 || type.flags & (F.Any | F.Unknown)) return { any: true };
+  if (type.isUnion()) {
+    const options = type.types.map((t) => shapeOf(checker, t, depth));
+    const lits = options.every((o) => 'lit' in o);
+    return lits ? { oneOf: options.map((o) => o.lit) } : { union: options };
+  }
+  if (type.isStringLiteral() || type.isNumberLiteral()) return { lit: type.value };
+  if (type.flags & F.BooleanLiteral) return { lit: type.intrinsicName === 'true' };
+  if (type.flags & F.BooleanLike) return { bool: true };
+  if (type.flags & F.NumberLike) return { num: true };
+  if (type.flags & F.StringLike) return { str: true };
+  if (type.flags & F.Undefined || type.flags & F.Void) return { lit: undefined };
+  if (type.flags & F.Null) return { lit: null };
+  if (checker.isTupleType(type)) return { tuple: checker.getTypeArguments(type).map((t) => shapeOf(checker, t, depth + 1)) };
+  if (checker.isArrayType(type)) return { array: shapeOf(checker, checker.getTypeArguments(type)[0], depth + 1) };
+  if (type.flags & F.Object) {
+    const props = {};
+    for (const prop of checker.getPropertiesOfType(type)) {
+      const decl = prop.valueDeclaration ?? prop.declarations?.[0];
+      if (!decl) continue;
+      const shape = shapeOf(checker, checker.getTypeOfSymbolAtLocation(prop, decl), depth + 1);
+      props[prop.name] = prop.flags & ts.SymbolFlags.Optional ? { union: [shape, { lit: undefined }] } : shape;
+    }
+    return { object: props };
+  }
+  return { any: true };
+}
+
+/** The static kind of an expression where the checker narrows it to one, else null. */
+function narrowed(checker, node) {
+  const F = ts.TypeFlags;
+  const type = checker.getTypeAtLocation(node);
+  if (type.flags & F.BooleanLike) return BOOL;
+  if (type.flags & F.NumberLike && !(type.flags & F.Union)) return NUM;
+  if (type.flags & F.StringLike && !(type.flags & F.Union)) return STR;
+  if (type.isUnion()) {
+    const kinds = new Set(type.types.map((t) => (t.flags & F.BooleanLike ? BOOL : t.flags & F.NumberLike ? NUM : t.flags & F.StringLike ? STR : null)));
+    if (kinds.size === 1 && !kinds.has(null)) return [...kinds][0];
+  }
+  return null;
+}
+
+const skipParens = (e) => { while (ts.isParenthesizedExpression(e)) e = e.expression; return e; };
+const within = (node, ancestor) => { for (let n = node; n; n = n.parent) if (n === ancestor) return true; return false; };
+const enclosing = (node) => { for (let n = node.parent; n; n = n.parent) if (FUNCTION_KINDS.has(n.kind)) return n; return null; };
+
+/**
+ * The names a nested function reads from the functions around it, with their symbols and declarations. It may read
+ * them, never write them: a write would change the outer function's state, which the lifted definition, a function
+ * of its arguments, does not hold. A function of the enclosing scope it calls is refused: closures calling closures
+ * are not lifted yet.
+ */
+function capturesOf(fn, checker) {
+  if (fn.top) return [];
+  const out = new Map();
+  const walk = (n) => {
+    if (ts.isIdentifier(n)) {
+      const p = n.parent;
+      const property = (ts.isPropertyAccessExpression(p) && p.name === n) || ((ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p) || ts.isPropertyDeclaration(p)) && p.name === n)
+        || (ts.isBindingElement(p) && p.propertyName === n) || ts.isLabeledStatement(p) || ts.isBreakOrContinueStatement(p) || ts.isTypeReferenceNode(p) || ts.isQualifiedName(p);
+      if (!property) {
+        const symbol = ts.isShorthandPropertyAssignment(p) && p.name === n ? checker.getShorthandAssignmentValueSymbol(p) : checker.getSymbolAtLocation(n);
+        const decl = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
+        if (decl && !within(decl, fn.node)) {
+          const home = ts.isParameter(decl) ? decl.parent : enclosing(decl);
+          if (home && within(fn.node, home)) {
+            const value = ts.isVariableDeclaration(decl) && decl.initializer ? skipParens(decl.initializer) : null;
+            if (ts.isFunctionDeclaration(decl) || (value && (ts.isArrowFunction(value) || ts.isFunctionExpression(value)))) refuse('closure', 'closure outside the lift: a call of a function of the enclosing scope');
+            if (ts.isClassDeclaration(decl)) refuse('closure', 'closure outside the lift: a class of the enclosing scope');
+            if (!out.has(n.text)) out.set(n.text, [n.text, symbol, decl]);
+          }
+        }
+      }
+    }
+    ts.forEachChild(n, walk);
+  };
+  walk(fn.node.body);
+  for (const p of fn.node.parameters) if (p.initializer) walk(p.initializer);
+  return [...out.values()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }
 
 function signature(fn, checker) {
@@ -128,17 +292,41 @@ function signature(fn, checker) {
   if (node.kind === K.GetAccessor || node.kind === K.SetAccessor) refuse('class', 'class outside the lift: a getter or setter reads or writes instance state');
   if (usesThis(node)) refuse('class', 'class outside the lift: reads or writes this, instance state with no record model');
   if (node.typeParameters?.length) refuse('type', 'type outside the lift: a generic function');
-  fn.params = []; fn.ptypes = {};
+  fn.params = []; fn.ptypes = {}; fn.defaults = {}; fn.reads = {}; fn.shapes = {}; fn.untyped = false;
+  // A nested function's captures come first: the outer names it reads, each a parameter of the lifted definition.
+  for (const [name, symbol, decl] of fn.captures) {
+    const type = checker.getTypeOfSymbolAtLocation(symbol, decl);
+    const t = classify(checker, type);
+    fn.params.push(name);
+    fn.ptypes[name] = t;
+    fn.shapes[name] = shapeOf(checker, type);
+    if (fn.shapes[name].any) fn.untyped = true;
+    if (t === NUM) fn.numeric = true;
+    if (t === DYN) fn.dynamic = true;
+  }
   for (const p of node.parameters) {
     if (p.dotDotDotToken) refuse('signature', 'signature outside the lift: a rest parameter');
     if (!ts.isIdentifier(p.name)) refuse('signature', 'signature outside the lift: a destructured parameter');
-    const t = classify(checker, checker.getTypeAtLocation(p));
-    if (p.initializer || p.questionToken || checker.isOptionalParameter(p)) refuse('signature', 'signature outside the lift: an optional or default parameter, which may be undefined');
-    if (t === null) refuse('untyped', 'untyped: a parameter with no type from JSDoc or an annotation');
+    const optional = Boolean(p.initializer || p.questionToken || checker.isOptionalParameter(p));
+    const type = checker.getTypeAtLocation(p);
+    const t = optional ? (classify(checker, type), DYN) : classify(checker, type);
+    fn.shapes[p.name.text] = optional ? { union: [shapeOf(checker, type), { lit: undefined }] } : shapeOf(checker, type);
+    if (fn.shapes[p.name.text].any) fn.untyped = true;
     fn.params.push(p.name.text);
     fn.ptypes[p.name.text] = t;
+    if (p.initializer) fn.defaults[p.name.text] = p.initializer;
     if (t === NUM) fn.numeric = true;
+    if (t === DYN) fn.dynamic = true;
   }
+  // The property names the body reads of each parameter: what a sampled object holds.
+  const walk = (n) => {
+    if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && ts.isIdentifier(n.expression) && Object.hasOwn(fn.ptypes, n.expression.text)) {
+      const key = ts.isPropertyAccessExpression(n) ? n.name.text : ts.isStringLiteral(n.argumentExpression) ? n.argumentExpression.text : null;
+      if (key !== null) (fn.reads[n.expression.text] ??= new Set()).add(key);
+    }
+    ts.forEachChild(n, walk);
+  };
+  walk(node.body);
 }
 
 function usesThis(node) {
@@ -162,16 +350,59 @@ const BITWISE = new Set([K.AmpersandToken, K.BarToken, K.CaretToken, K.LessThanL
 const INTEGER_IDENTITY = new Set(['floor', 'ceil', 'round', 'trunc']);
 const LIMIT = 400000;
 
+/**
+ * The local names that hold an array or object the function made itself and never shares: each is declared with a
+ * literal, and every other mention of it reads it (x.k, x[i], a method of it), writes one of its properties, or
+ * returns it. Only these may be pushed to or written through: a write to any other object changes a value the
+ * caller can see, which the model, a function of its arguments, does not hold.
+ */
+function ownedLocals(fnNode) {
+  const literal = (e) => { while (e && ts.isParenthesizedExpression(e)) e = e.expression; return e && (ts.isArrayLiteralExpression(e) || ts.isObjectLiteralExpression(e)); };
+  const candidates = new Map();
+  const declare = (n) => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && literal(n.initializer)) candidates.set(n.name.text, (candidates.get(n.name.text) ?? 0) + 1);
+    ts.forEachChild(n, declare);
+  };
+  declare(fnNode.body);
+  const owned = new Set([...candidates].filter(([, c]) => c === 1).map(([k]) => k));
+  const visit = (n) => {
+    if (ts.isIdentifier(n) && owned.has(n.text)) {
+      const p = n.parent;
+      const safe = (ts.isVariableDeclaration(p) && p.name === n)
+        || ((ts.isPropertyAccessExpression(p) || ts.isElementAccessExpression(p)) && p.expression === n)
+        || (ts.isReturnStatement(p) && p.expression === n)
+        || (ts.isBinaryExpression(p) && p.operatorToken.kind === K.EqualsToken && p.left === n && literal(p.right))
+        || (ts.isPropertyAccessExpression(p) && p.name === n);
+      if (!safe) owned.delete(n.text);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(fnNode.body);
+  return owned;
+}
+
+const LITERAL_NULLISH = (e) => e.kind === K.NullKeyword || (ts.isIdentifier(e) && e.text === 'undefined');
+const ARRAY_INDEX_KEY = /^(0|[1-9][0-9]*)$/;
+
 class Lifter {
-  constructor(fn, lifted) { this.fn = fn; this.lifted = lifted; this.fresh = 0; }
+  constructor(fn, lifted, checker) { this.fn = fn; this.lifted = lifted; this.checker = checker; this.fresh = 0; this.owned = ownedLocals(fn.node); }
 
   skip(e) {
     while (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isNonNullExpression(e) || ts.isTypeAssertionExpression(e) || ts.isSatisfiesExpression(e)) e = e.expression;
     return e;
   }
 
-  /** Translate e under env (name -> [LexLean text, type]). Returns [text, type]. */
+  /** Translate e under env (name -> [LexLean text, type]). Returns [text, type]; a value the checker narrows takes that type. */
   expr(node, env) {
+    const out = this.raw(node, env);
+    if (out[1] === DYN) {
+      const k = narrowed(this.checker, this.skip(node));
+      if (k) return [fromDyn(out[0], k), k];
+    }
+    return out;
+  }
+
+  raw(node, env) {
     const e = this.skip(node);
     switch (e.kind) {
       case K.NumericLiteral: {
@@ -185,17 +416,44 @@ class Lifter {
         return [litStr(e.text), STR];
       case K.TrueKeyword: return ['true', BOOL];
       case K.FalseKeyword: return ['false', BOOL];
-      case K.NullKeyword: return refuse('type', 'type outside the lift: undefined or null');
+      case K.NullKeyword: return ['(JsValue::null)', DYN];
       case K.BigIntLiteral: return refuse('bigint', 'bigint outside the lift: a bigint value');
       case K.RegularExpressionLiteral: return refuse('regex', 'regex outside the lift: a regular expression');
-      case K.ArrayLiteralExpression: return refuse('array', 'array outside the lift: an array literal');
-      case K.ObjectLiteralExpression: return refuse('object', 'object outside the lift: an object literal');
-      case K.ElementAccessExpression: return refuse('array', 'array outside the lift: an indexed read');
+      case K.ArrayLiteralExpression: {
+        if (e.elements.some((x) => ts.isSpreadElement(x) || ts.isOmittedExpression(x))) return refuse('array', 'array outside the lift: a spread or a hole in an array literal');
+        const xs = e.elements.map((x) => toDyn(...this.expr(x, env)));
+        return [xs.reduceRight((out, x) => `(ctor JsValue::Value.Cons ${x} ${out})`, '(ctor JsValue::Value.Nil)'), DYN];
+      }
+      case K.ObjectLiteralExpression: {
+        const entries = [];
+        for (const prop of e.properties) {
+          let key;
+          if (ts.isShorthandPropertyAssignment(prop)) key = prop.name.text;
+          else if (ts.isPropertyAssignment(prop) && (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name))) key = prop.name.text;
+          else return refuse('object', 'object outside the lift: a spread, method, accessor or computed key in an object literal');
+          if (ARRAY_INDEX_KEY.test(key)) return refuse('object', 'object outside the lift: a key that is an array index, which JavaScript orders first');
+          const value = ts.isShorthandPropertyAssignment(prop) ? this.expr(prop.name, env) : this.expr(prop.initializer, env);
+          entries.push([key, toDyn(...value)]);
+        }
+        const unique = new Set(entries.map(([k]) => k)).size === entries.length;
+        if (unique) return [entries.reduceRight((out, [k, x]) => `(ctor JsValue::Value.Entry ${litStr(k)} ${x} ${out})`, '(ctor JsValue::Value.ObjEnd)'), DYN];
+        return [entries.reduce((out, [k, x]) => `(JsValue::put ${out} ${litStr(k)} ${x})`, '(ctor JsValue::Value.ObjEnd)'), DYN];
+      }
+      case K.ElementAccessExpression: {
+        const base = toDyn(...this.expr(e.expression, env));
+        const key = toDyn(...this.expr(e.argumentExpression, env));
+        const read = `(JsValue::subscript ${base} ${key})`;
+        return [e.questionDotToken ? `(if (JsValue::isNullish ${base}) then (JsValue::undef) else ${read})` : read, DYN];
+      }
       case K.NewExpression: return refuse('object', `object outside the lift: new ${e.expression.getText(this.fn.sf).slice(0, 40)}`);
       case K.ArrowFunction:
       case K.FunctionExpression: return refuse('closure', 'closure outside the lift: a function used as a value');
       case K.SpreadElement: return refuse('array', 'array outside the lift: a spread');
-      case K.TypeOfExpression: return refuse('type', 'type outside the lift: typeof, a test of a dynamic type');
+      case K.TypeOfExpression: {
+        const [a, ta] = this.expr(e.expression, env);
+        if (ta !== DYN) return [litStr({ [NUM]: 'number', [STR]: 'string', [BOOL]: 'boolean' }[ta]), STR];
+        return [`(JsValue::typeOf ${a})`, STR];
+      }
       case K.Identifier: return this.name(e, env);
       case K.TemplateExpression: {
         const parts = [litStr(e.head.text)];
@@ -210,7 +468,7 @@ class Lifter {
         const [a, ta] = this.expr(e.operand, env);
         if (e.operator === K.ExclamationToken) return [`(not ${truth(a, ta)})`, BOOL];
         if (e.operator === K.TildeToken) return refuse('bitwise', 'bitwise outside the lift: an operator over 32-bit integers');
-        if (ta !== NUM) return refuse('type', 'type outside the lift: arithmetic on a string or boolean converts it to a number');
+        if (ta !== NUM) return refuse('type', 'type outside the lift: arithmetic on a value that may not be a number converts it');
         return [e.operator === K.MinusToken ? `(JsNum::negate ${a})` : a, NUM];
       }
       case K.PostfixUnaryExpression: return refuse('form', 'form outside the lift: ++ or -- inside an expression');
@@ -219,7 +477,7 @@ class Lifter {
         const c = truth(...this.expr(e.condition, env));
         const [a, ta] = this.expr(e.whenTrue, env);
         const [b, tb] = this.expr(e.whenFalse, env);
-        if (ta !== tb) refuse('type', 'type outside the lift: branches of different types');
+        if (ta !== tb) return [`(if ${c} then ${toDyn(a, ta)} else ${toDyn(b, tb)})`, DYN];
         return [`(if ${c} then ${a} else ${b})`, ta];
       }
       case K.PropertyAccessExpression: {
@@ -231,10 +489,11 @@ class Lifter {
           }
           if (owner.text === 'Math' || owner.text === 'Number') return refuse('float', `float outside the lift: ${owner.text}.${prop}`);
         }
-        if (e.questionDotToken) return refuse('type', 'type outside the lift: a value that may be undefined or null');
         const [a, ta] = this.expr(owner, env);
         if (ta === STR && prop === 'length') { this.fn.numeric = true; return [`(JsStr::len ${a})`, NUM]; }
-        return refuse('object', 'object outside the lift: a property read');
+        if (ta !== DYN) return refuse('object', `object outside the lift: a property .${prop} of a ${ta === STR ? 'string' : ta === NUM ? 'number' : 'boolean'}`);
+        const read = `(JsValue::prop ${a} ${litStr(prop)})`;
+        return [e.questionDotToken ? `(if (JsValue::isNullish ${a}) then (JsValue::undef) else ${read})` : read, DYN];
       }
       case K.CallExpression: return this.call(e, env);
       case K.AwaitExpression: return refuse('async', 'async outside the lift: await');
@@ -244,17 +503,18 @@ class Lifter {
 
   name(e, env) {
     if (env.has(e.text)) return env.get(e.text);
-    if (e.text === 'undefined') return refuse('type', 'type outside the lift: undefined or null');
+    if (e.text === 'undefined') return ['(JsValue::undef)', DYN];
     if (e.text === 'Infinity' || e.text === 'NaN') return refuse('float', `float outside the lift: ${e.text}`);
     return refuse('name', 'name outside the lift: a module-level or global name');
   }
 
   arith(op, a, ta, b, tb, divisor) {
     if (op === K.PlusToken && (ta === STR || tb === STR)) return [`(JsStr::concat ${toStr(a, ta)} ${toStr(b, tb)})`, STR];
+    if (op === K.PlusToken && (ta === DYN || tb === DYN)) { this.fn.coerce = true; return [`(JsValue::add ${toDyn(a, ta)} ${toDyn(b, tb)})`, DYN]; }
     if (op === K.SlashToken) return refuse('float', 'float outside the lift: division /, which leaves the integers');
     if (op === K.AsteriskAsteriskToken) return refuse('float', 'float outside the lift: exponentiation **');
     if (BITWISE.has(op)) return refuse('bitwise', 'bitwise outside the lift: an operator over 32-bit integers');
-    if (ta !== NUM || tb !== NUM) return refuse('type', 'type outside the lift: arithmetic on a string or boolean converts it to a number');
+    if (ta !== NUM || tb !== NUM) return refuse('type', 'type outside the lift: arithmetic on a value that may not be a number converts it');
     this.fn.numeric = true;
     if (op === K.PercentToken) {
       const d = divisor && this.skip(divisor);
@@ -273,26 +533,48 @@ class Lifter {
     }
     if (op === K.CommaToken) return refuse('form', 'form outside the lift: the comma operator');
     if (op === K.InstanceOfKeyword || op === K.InKeyword) return refuse('object', 'object outside the lift: instanceof or in');
-    if (op === K.QuestionQuestionToken) return refuse('type', 'type outside the lift: a value that may be undefined or null');
     const [a, ta] = this.expr(e.left, env);
     const [b, tb] = this.expr(e.right, env);
-    if (op === K.AmpersandAmpersandToken || op === K.BarBarToken) {
-      if (ta !== tb) return refuse('type', 'type outside the lift: && or || over different types returns either operand');
-      if (ta === BOOL) return [`(${a} ${op === K.BarBarToken ? '||' : '&&'} ${b})`, BOOL];
-      return [op === K.BarBarToken ? `(if ${truth(a, ta)} then ${a} else ${b})` : `(if ${truth(a, ta)} then ${b} else ${a})`, ta];
+    if (op === K.QuestionQuestionToken) {
+      if (ta !== DYN) return [a, ta];
+      return [`(if (JsValue::isNullish ${a}) then ${toDyn(b, tb)} else ${a})`, DYN];
     }
-    const equal = op === K.EqualsEqualsEqualsToken || op === K.EqualsEqualsToken;
-    if (equal || op === K.ExclamationEqualsEqualsToken || op === K.ExclamationEqualsToken) {
-      // With both sides of one known type, == and === answer alike.
-      if (ta !== tb) return refuse('type', 'type outside the lift: a comparison of different types');
-      const eq = equalText(a, b, ta);
-      return [equal ? eq : `(not ${eq})`, BOOL];
+    if (op === K.AmpersandAmpersandToken || op === K.BarBarToken) {
+      if (ta === tb && ta === BOOL) return [`(${a} ${op === K.BarBarToken ? '||' : '&&'} ${b})`, BOOL];
+      const t = ta === tb ? ta : DYN;
+      const [x, y] = t === DYN ? [toDyn(a, ta), toDyn(b, tb)] : [a, b];
+      return [op === K.BarBarToken ? `(if ${truth(a, ta)} then ${x} else ${y})` : `(if ${truth(a, ta)} then ${y} else ${x})`, t];
+    }
+    const strict = op === K.EqualsEqualsEqualsToken || op === K.ExclamationEqualsEqualsToken;
+    const loose = op === K.EqualsEqualsToken || op === K.ExclamationEqualsToken;
+    if (strict || loose) {
+      const negate = op === K.ExclamationEqualsEqualsToken || op === K.ExclamationEqualsToken;
+      let eq;
+      if (ta === tb && ta !== DYN) eq = equalText(a, b, ta);
+      else if (loose && (LITERAL_NULLISH(this.skip(e.right)) || LITERAL_NULLISH(this.skip(e.left)))) {
+        eq = LITERAL_NULLISH(this.skip(e.right)) ? `(JsValue::isNullish ${toDyn(a, ta)})` : `(JsValue::isNullish ${toDyn(b, tb)})`;
+      } else if (loose) return refuse('type', 'type outside the lift: == between values of different kinds converts them');
+      else if (ta !== DYN && tb !== DYN) eq = 'false';
+      else {
+        if (ta === DYN && tb === DYN) this.fn.identity = true;
+        eq = `(JsValue::strictEq ${toDyn(a, ta)} ${toDyn(b, tb)})`;
+      }
+      return [negate ? `(not ${eq})` : eq, BOOL];
     }
     const order = { [K.LessThanToken]: [0, false], [K.GreaterThanToken]: [1, false], [K.LessThanEqualsToken]: [1, true], [K.GreaterThanEqualsToken]: [0, true] }[op];
     if (order) {
-      if (ta !== tb) return refuse('type', 'type outside the lift: a comparison of different types');
-      if (ta === BOOL) return refuse('type', 'type outside the lift: arithmetic on a string or boolean converts it to a number');
-      const lt = ta === NUM ? 'JsNum::lt' : 'JsStr::lt';
+      let lt;
+      if (ta === tb && (ta === NUM || ta === STR)) lt = ta === NUM ? 'JsNum::lt' : 'JsStr::lt';
+      else if (ta === BOOL || tb === BOOL) return refuse('type', 'type outside the lift: an order of booleans converts them to numbers');
+      else {
+        // Values of no one type: < and <= are each their own comparison, since a NaN makes both false.
+        this.fn.coerce = true;
+        const [x, y] = [toDyn(a, ta), toDyn(b, tb)];
+        // a > b is b < a, and a >= b is b <= a.
+        const swap = op === K.GreaterThanToken || op === K.GreaterThanEqualsToken;
+        const [l, r] = swap ? [y, x] : [x, y];
+        return [`(JsValue::${order[1] ? 'le' : 'lt'} ${l} ${r})`, BOOL];
+      }
       const text = order[0] ? `(${lt} ${b} ${a})` : `(${lt} ${a} ${b})`;
       return [order[1] ? `(not ${text})` : text, BOOL];
     }
@@ -300,7 +582,7 @@ class Lifter {
   }
 
   call(e, env) {
-    if (e.questionDotToken) return refuse('type', 'type outside the lift: a value that may be undefined or null');
+    if (e.questionDotToken) return refuse('type', 'type outside the lift: a call of a function that may be undefined');
     if (e.arguments.some((a) => ts.isSpreadElement(a))) return refuse('array', 'array outside the lift: a spread');
     const callee = this.skip(e.expression);
     const args = () => e.arguments.map((a) => this.expr(a, env));
@@ -309,7 +591,7 @@ class Lifter {
       const method = callee.name.text;
       if (ts.isIdentifier(owner) && owner.text === 'Math' && !env.has('Math')) {
         const xs = args();
-        if (xs.some(([, t]) => t !== NUM)) return refuse('type', 'type outside the lift: arithmetic on a string or boolean converts it to a number');
+        if (xs.some(([, t]) => t !== NUM)) return refuse('type', 'type outside the lift: arithmetic on a value that may not be a number converts it');
         this.fn.numeric = true;
         const [x, y] = xs.map(([text]) => text);
         if (method === 'abs' && xs.length === 1) return [`(if (JsNum::lt ${x} (JsNum::lit 0)) then (JsNum::negate ${x}) else ${x})`, NUM];
@@ -319,7 +601,16 @@ class Lifter {
         if (INTEGER_IDENTITY.has(method) && xs.length === 1) return [x, NUM];
         return refuse('float', `float outside the lift: Math.${method}`);
       }
-      if (ts.isIdentifier(owner) && !env.has(owner.text)) return refuse('call', `call outside the lift: ${owner.text}.${method}`.slice(0, 70));
+      if (ts.isIdentifier(owner) && !env.has(owner.text)) {
+        const xs = args();
+        if (owner.text === 'Array' && method === 'isArray' && xs.length === 1) return [`(JsValue::isArray ${toDyn(...xs[0])})`, BOOL];
+        if (owner.text === 'Object' && ['keys', 'values', 'entries'].includes(method) && xs.length === 1) {
+          if (xs[0][1] !== DYN) return refuse('object', `object outside the lift: Object.${method} of a primitive`);
+          this.fn.objectWalk = true;
+          return [`(JsValue::${method} ${xs[0][0]})`, DYN];
+        }
+        return refuse('call', `call outside the lift: ${owner.text}.${method}`.slice(0, 70));
+      }
       const [recv, tr] = this.expr(owner, env);
       const xs = args();
       const one = xs.length === 1 && xs[0][1] === STR;
@@ -332,6 +623,20 @@ class Lifter {
         return refuse('call', `call outside the lift: String.prototype.${method}`);
       }
       if (tr === NUM && method === 'toString' && xs.length === 0) return [`(JsStr::ofNum ${recv})`, STR];
+      if (tr === DYN) {
+        const array = this.checker.isArrayType(this.checker.getTypeAtLocation(owner)) || this.checker.isTupleType(this.checker.getTypeAtLocation(owner));
+        if (method === 'includes' && xs.length === 1 && array) {
+          if (xs[0][1] === DYN) this.fn.identity = true;
+          return [`(JsValue::includes ${recv} ${toDyn(...xs[0])})`, BOOL];
+        }
+        if (method === 'indexOf' && xs.length === 1 && array) {
+          if (xs[0][1] === DYN) this.fn.identity = true;
+          this.fn.numeric = true;
+          return [`(JsValue::indexOf ${recv} ${toDyn(...xs[0])})`, NUM];
+        }
+        if (method === 'join' && array && xs.length <= 1 && (xs.length === 0 || xs[0][1] === STR)) return [`(JsValue::join ${recv} ${xs.length ? xs[0][0] : litStr(',')})`, STR];
+        if (['includes', 'indexOf', 'join'].includes(method) && !array) return refuse('call', `call outside the lift: .${method}() of a value the checker does not know is an array`);
+      }
       return refuse('call', `call outside the lift: a method .${method}()`);
     }
     if (!ts.isIdentifier(callee)) return refuse('call', 'call outside the lift: a computed callee');
@@ -342,11 +647,18 @@ class Lifter {
     const g = this.fn.cls ? null : this.lifted.get(f);
     if (!g) return refuse('call', `call outside the lift: ${f}`.slice(0, 70));
     const xs = args();
-    if (xs.length !== g.params.length) return refuse('call', 'call outside the lift: a call with arguments left out or added');
-    xs.forEach(([, t], i) => { if (t !== g.ptypes[g.params[i]]) refuse('type', 'type outside the lift: an argument of another type than the parameter'); });
+    if (xs.length > g.params.length) return refuse('call', 'call outside the lift: a call with more arguments than parameters');
+    const texts = g.params.map((p, i) => {
+      const want = g.ptypes[p];
+      if (i >= xs.length) return want === DYN ? '(JsValue::undef)' : refuse('call', 'call outside the lift: a call that leaves out a parameter of one type');
+      const [text, t] = xs[i];
+      if (t === want) return text;
+      if (want === DYN) return toDyn(text, t);
+      return refuse('type', 'type outside the lift: an argument of another type than the parameter');
+    });
     this.fn.callees.add(f);
-    if (g.numeric) this.fn.numeric = true;
-    return [xs.length ? `(${g.lex} ${xs.map(([text]) => text).join(' ')})` : `(${g.lex})`, g.rtype];
+    for (const flag of ['numeric', 'dynamic', 'coerce', 'identity', 'objectWalk']) if (g[flag]) this.fn[flag] = true;
+    return [texts.length ? `(${g.lex} ${texts.join(' ')})` : `(${g.lex})`, g.rtype];
   }
 
   bind(name, [text, type], env, rest) {
@@ -371,7 +683,7 @@ class Lifter {
     switch (s.kind) {
       case K.EmptyStatement: return rest(env);
       case K.ReturnStatement:
-        if (!s.expression) return refuse('type', 'type outside the lift: a path that returns undefined');
+        if (!s.expression) return ['(JsValue::undef)', DYN];
         return this.expr(s.expression, env);
       case K.Block: return this.block([...s.statements], env, leave);
       case K.VariableStatement: {
@@ -380,9 +692,9 @@ class Lifter {
           if (!decls.length) return rest(cur);
           const d = decls[0];
           if (!ts.isIdentifier(d.name)) return refuse(ts.isArrayBindingPattern(d.name) ? 'array' : 'object', `${ts.isArrayBindingPattern(d.name) ? 'array' : 'object'} outside the lift: destructuring`);
-          if (!d.initializer) return refuse('form', 'form outside the lift: a declaration without a value');
           if (cur.has(d.name.text)) return refuse('form', 'form outside the lift: a name declared again in an inner block');
-          return this.bind(d.name.text, this.expr(d.initializer, cur), cur, (next) => declare(decls.slice(1), next));
+          const value = d.initializer ? this.expr(d.initializer, cur) : ['(JsValue::undef)', DYN];
+          return this.bind(d.name.text, value, cur, (next) => declare(decls.slice(1), next));
         };
         return declare([...s.declarationList.declarations], env);
       }
@@ -391,10 +703,9 @@ class Lifter {
         const c = truth(...this.expr(s.expression, env));
         const [a, ta] = this.block(list(s.thenStatement), env, leave);
         const [b, tb] = s.elseStatement ? this.block(list(s.elseStatement), env, leave) : rest(env);
-        if (ta !== tb) return refuse('type', 'type outside the lift: paths that return different types');
-        const out = `(if ${c} then ${a} else ${b})`;
+        const out = ta === tb ? `(if ${c} then ${a} else ${b})` : `(if ${c} then ${toDyn(a, ta)} else ${toDyn(b, tb)})`;
         if (out.length > LIMIT) return refuse('size', 'size outside the lift: the definition grows past what the lift writes');
-        return [out, ta];
+        return [out, ta === tb ? ta : DYN];
       }
       case K.ForStatement: return refuse('loop', 'loop outside the lift: a for loop');
       case K.ForOfStatement: return refuse('loop', 'loop outside the lift: a for-of loop');
@@ -416,14 +727,28 @@ class Lifter {
       if (ts.isPropertyAccessExpression(t) || ts.isElementAccessExpression(t)) return refuse('mutation', 'mutation outside the lift: a write to a property or an element');
       if (!ts.isIdentifier(t)) return refuse('form', 'form outside the lift: an assignment to a pattern');
       if (!env.has(t.text)) return refuse('mutation', 'mutation outside the lift: a write to a name outside the function');
+      if (this.fn.captures.some(([c]) => c === t.text)) return refuse('mutation', 'mutation outside the lift: a write to a name of the enclosing function');
       return t.text;
     };
-    const assign = (name, value) => {
-      if (value[1] !== env.get(name)[1]) return refuse('type', 'type outside the lift: a name assigned a value of another type');
-      return this.bind(name, value, env, rest);
+    const assign = (name, value) => this.bind(name, value, env, rest);
+    // A write through a name the function owns: x.k = v and x['k'] = v on its own object.
+    const ownedTarget = (t) => {
+      const owner = this.skip(t.expression);
+      if (!ts.isIdentifier(owner) || !this.owned.has(owner.text) || !env.has(owner.text) || env.get(owner.text)[1] !== DYN) return null;
+      const key = ts.isPropertyAccessExpression(t) ? t.name.text : ts.isStringLiteral(this.skip(t.argumentExpression)) ? this.skip(t.argumentExpression).text : null;
+      if (key === null || ARRAY_INDEX_KEY.test(key) || key === 'length') return null;
+      return [owner.text, key];
     };
     if (ts.isBinaryExpression(e)) {
       const op = e.operatorToken.kind;
+      const target = this.skip(e.left);
+      if (op === K.EqualsToken && (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target))) {
+        const owned = ownedTarget(target);
+        if (!owned) return refuse('mutation', 'mutation outside the lift: a write to a property of an object the function does not own');
+        const [name, key] = owned;
+        const value = toDyn(...this.expr(e.right, env));
+        return assign(name, [`(JsValue::put ${env.get(name)[0]} ${litStr(key)} ${value})`, DYN]);
+      }
       if (op === K.EqualsToken) { const name = local(e.left); return assign(name, this.expr(e.right, env)); }
       if (COMPOUND[op]) {
         const name = local(e.left);
@@ -436,20 +761,37 @@ class Lifter {
     if ((ts.isPrefixUnaryExpression(e) || ts.isPostfixUnaryExpression(e)) && (e.operator === K.PlusPlusToken || e.operator === K.MinusMinusToken)) {
       const name = local(e.operand);
       const [a, ta] = env.get(name);
-      if (ta !== NUM) return refuse('type', 'type outside the lift: arithmetic on a string or boolean converts it to a number');
+      if (ta !== NUM) return refuse('type', 'type outside the lift: arithmetic on a value that may not be a number converts it');
       return assign(name, [`(JsNum::${e.operator === K.PlusPlusToken ? 'add' : 'sub'} ${a} (JsNum::lit 1))`, NUM]);
+    }
+    if (ts.isCallExpression(e) && ts.isPropertyAccessExpression(this.skip(e.expression)) && this.skip(e.expression).name.text === 'push') {
+      const owner = this.skip(this.skip(e.expression).expression);
+      if (ts.isIdentifier(owner) && this.owned.has(owner.text) && env.has(owner.text) && env.get(owner.text)[1] === DYN && !e.arguments.some((a) => ts.isSpreadElement(a))) {
+        let text = env.get(owner.text)[0];
+        for (const a of e.arguments) text = `(JsValue::append ${text} ${toDyn(...this.expr(a, env))})`;
+        return assign(owner.text, [text, DYN]);
+      }
+      return refuse('mutation', 'mutation outside the lift: a push to an array the function does not own');
     }
     if (ts.isCallExpression(e)) return refuse('mutation', 'mutation outside the lift: a call made for what it changes, its value dropped');
     return refuse('form', 'form outside the lift: an expression whose value is dropped');
   }
 }
 
-function liftBody(fn, lifted) {
-  const lifter = new Lifter(fn, lifted);
+function liftBody(fn, lifted, checker) {
+  const lifter = new Lifter(fn, lifted, checker);
   const env = new Map(fn.params.map((p) => [p, [`p_${sanitize(p)}`, fn.ptypes[p]]]));
   const body = fn.node.body;
-  if (!ts.isBlock(body)) return lifter.expr(body, env);
-  return lifter.block([...body.statements], env, () => refuse('type', 'type outside the lift: a path that returns undefined'));
+  const run = (cur) => (ts.isBlock(body) ? lifter.block([...body.statements], cur, () => ['(JsValue::undef)', DYN]) : lifter.expr(body, cur));
+  // A default parameter: the value the caller gave, or the default when it gave undefined.
+  const withDefaults = (names, cur) => {
+    if (!names.length) return run(cur);
+    const p = names[0];
+    const given = cur.get(p)[0];
+    const [d, td] = lifter.expr(fn.defaults[p], cur);
+    return lifter.bind(p, [`(if (JsValue::isUndefined ${given}) then ${toDyn(d, td)} else ${given})`, DYN], cur, (next) => withDefaults(names.slice(1), next));
+  };
+  return withDefaults(fn.params.filter((p) => fn.defaults[p]), env);
 }
 
 // ---------------------------------------------------------------- vectors from Node
@@ -486,27 +828,94 @@ function samples(fn, n) {
   walk(fn.node);
   const strings = [...new Set([...own, ...own.map((s) => `${s}x`), ...own.map((s) => `x${s}`), ...STRINGS])];
   const k = fn.params.length;
-  const ranked = (t, rank) => ({ [NUM]: rank + 2, [STR]: `s${rank + 1}`, [BOOL]: rank % 2 === 0 }[t]);
-  const rounds = [fn.params.map((p) => ({ [NUM]: 3, [STR]: own[0] ?? 'ab', [BOOL]: true }[fn.ptypes[p]]))];
+  // A value the checker gives no one type is shaped by what the body reads of it: an object of those keys, each a
+  // different value, so a read of the wrong key answers differently; with no keys read, a number.
+  const shaped = (p, v) => {
+    const keys = [...(fn.reads[p] ?? [])].filter((x) => x !== 'length' && !ARRAY_INDEX_KEY.test(x)).sort();
+    if (!keys.length) return null;
+    return Object.fromEntries(keys.map((key, j) => [key, typeof v === 'number' ? v + 10 * j : `${v}${j}`]));
+  };
+  // An input of a shape: leaves of a known kind from of (numbers rising from of[NUM]), a choice by the round.
+  const build = (p, shape, of, round, leaf = { n: 0 }) => {
+    if (shape.any) return shaped(p, of[NUM] + leaf.n++) ?? of[NUM] + leaf.n++;
+    if ('lit' in shape) return shape.lit;
+    if (shape.oneOf) return shape.oneOf[round % shape.oneOf.length];
+    if (shape.num) return of[NUM] + 10 * leaf.n++;
+    if (shape.str) return `${of[STR]}${leaf.n++ || ''}`;
+    if (shape.bool) return of[BOOL];
+    if (shape.union) return build(p, shape.union[round % shape.union.length], of, round, leaf);
+    if (shape.tuple) return shape.tuple.map((s2) => build(p, s2, of, round, leaf));
+    if (shape.array) return Array.from({ length: round % 4 }, () => build(p, shape.array, of, round, leaf));
+    return Object.fromEntries(Object.entries(shape.object).map(([k2, s2]) => [k2, build(p, s2, of, round, leaf)]));
+  };
+  let round = 0;
+  const typed = (p, of) => (fn.ptypes[p] === DYN ? build(p, fn.shapes[p], of, round) : of[fn.ptypes[p]]);
+  const ranked = (p, rank) => typed(p, { [NUM]: rank + 2, [STR]: `s${rank + 1}`, [BOOL]: rank % 2 === 0 });
+  const base = { [NUM]: 3, [STR]: own[0] ?? 'ab', [BOOL]: true };
+  const rounds = [fn.params.map((p) => typed(p, base))];
   for (let shift = 0; shift < k; shift += 1) {
-    rounds.push(fn.params.map((p, i) => ranked(fn.ptypes[p], (i + shift) % k)));
-    rounds.push(fn.params.map((p, i) => ranked(fn.ptypes[p], (2 * k - 1 - i - shift) % k)));
+    round = shift + 1;
+    rounds.push(fn.params.map((p, i) => ranked(p, (i + shift) % k)));
+    round = shift + 2;
+    rounds.push(fn.params.map((p, i) => ranked(p, (2 * k - 1 - i - shift) % k)));
   }
-  rounds.splice(7, rounds.length, fn.params.map((p) => ({ [NUM]: 0, [STR]: '', [BOOL]: false }[fn.ptypes[p]])));
-  const one = (t, i) => (t === BOOL ? rnd() < 0.5 : t === STR ? pick(strings) : pick(i < n * 3 ? SMALL : [...SMALL, ...WIDE]));
+  round = 0;
+  rounds.splice(7, rounds.length, fn.params.map((p) => typed(p, { [NUM]: 0, [STR]: '', [BOOL]: false })));
+  // For a value of no one type, each kind a JsValue may be, in turn; for one of a shape, each choice the shape has.
+  const BOUNDS = [undefined, null, '', [], {}, 'a', [1, 2], ['a', 'b', 'a'], true, -1];
+  fn.params.forEach((p, i) => {
+    if (fn.ptypes[p] !== DYN) return;
+    const others = (b) => fn.params.map((q, j) => (j === i ? b : typed(q, base)));
+    if (fn.shapes[p].any) for (const b of BOUNDS) rounds.push(others(b));
+    else for (round = 1; round < 5; round += 1) rounds.push(others(build(p, fn.shapes[p], base, round)));
+    round = 0;
+  });
+  const dyn = (p, i) => {
+    const small = pick(SMALL);
+    return pick([undefined, null, small, pick(strings), rnd() < 0.5, [small, small + 1], [pick(strings)], [], {}, shaped(p, small) ?? small, shaped(p, pick(strings)) ?? pick(strings), shaped(p, small + 1) ?? [small]]);
+  };
+  // A random input of a shape, leaves drawn like those of the parameters of one type.
+  const draw = (p, shape, i, depth = 0) => {
+    if (shape.any) return depth ? pick([undefined, null, pick(SMALL), pick(strings), rnd() < 0.5]) : dyn(p, i);
+    if ('lit' in shape) return shape.lit;
+    if (shape.oneOf) return pick(shape.oneOf);
+    if (shape.num) return pick(i < n * 3 ? SMALL : [...SMALL, ...WIDE]);
+    if (shape.str) return pick(strings);
+    if (shape.bool) return rnd() < 0.5;
+    if (shape.union) return draw(p, pick(shape.union), i, depth);
+    if (shape.tuple) return shape.tuple.map((s2) => draw(p, s2, i, depth + 1));
+    if (shape.array) return Array.from({ length: Math.floor(rnd() * 4) }, () => draw(p, shape.array, i, depth + 1));
+    return Object.fromEntries(Object.entries(shape.object).map(([k2, s2]) => [k2, draw(p, s2, i, depth + 1)]));
+  };
+  const one = (p, i) => {
+    const t = fn.ptypes[p];
+    return t === BOOL ? rnd() < 0.5 : t === STR ? pick(strings) : t === DYN ? draw(p, fn.shapes[p], i) : pick(i < n * 3 ? SMALL : [...SMALL, ...WIDE]);
+  };
   const out = [], seen = new Set();
   for (let i = 0; i < n * 8 && out.length < n; i += 1) {
-    const args = i < rounds.length ? rounds[i] : fn.params.map((p) => one(fn.ptypes[p], i));
-    const key = JSON.stringify(args);
+    const args = i < rounds.length ? rounds[i] : fn.params.map((p) => one(p, i));
+    const key = literal(args);
     if (!seen.has(key)) { seen.add(key); out.push(args); }
   }
   return out;
 }
 
+/** A value as JavaScript source, so the realm that runs the original builds its own copy. */
+function literal(v) {
+  if (v === undefined) return 'undefined';
+  if (Array.isArray(v)) return `[${v.map(literal).join(', ')}]`;
+  if (v !== null && typeof v === 'object') return `{${Object.keys(v).map((k) => `${JSON.stringify(k)}: ${literal(v[k])}`).join(', ')}}`;
+  return JSON.stringify(v);
+}
+
+/** The name a function has in the realm that runs it: its own, or one made for a nested or anonymous function. */
+const realmName = (fn) => (fn.top && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(fn.name) ? fn.name : `__lifted_${sanitize(fn.qual)}`);
+
 function sourceOf(fn) {
-  const params = fn.node.parameters.map((p) => p.name.text).join(', ');
+  // The parameters as written, defaults and types included; the types go when a TypeScript source is transpiled.
+  const params = [...fn.captures.map(([c]) => c), ...fn.node.parameters.map((p) => p.getText(fn.sf))].join(', ');
   const body = ts.isBlock(fn.node.body) ? fn.node.body.getText(fn.sf) : `{ return (${fn.node.body.getText(fn.sf)}); }`;
-  const text = `function ${fn.name}(${params}) ${body}`;
+  const text = `function ${realmName(fn)}(${params}) ${body}`;
   if (!/\.[cm]?ts$/.test(fn.rel)) return text;
   return ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext } }).outputText;
 }
@@ -523,8 +932,9 @@ function original(fn, lifted) {
   need(fn);
   const context = vm.createContext({});
   new vm.Script(order.map(sourceOf).join('\n')).runInContext(context);
-  const call = new vm.Script(`${fn.name}(...__args)`);
-  return (args) => { context.__args = args; return call.runInContext(context, { timeout: 500 }); };
+  const run = (args) => new vm.Script(`${realmName(fn)}(...${literal(args)})`).runInContext(context, { timeout: 500 });
+  run.plain = vm.runInContext('Object.prototype', context);
+  return run;
 }
 
 // ---------------------------------------------------------------- driver
@@ -554,7 +964,13 @@ function nameOf(node, sf) {
   let p = node.parent;
   while (p && ts.isParenthesizedExpression(p)) p = p.parent;
   if (p && (ts.isVariableDeclaration(p) || ts.isPropertyDeclaration(p) || ts.isPropertyAssignment(p)) && p.name) return p.name.getText(sf);
-  return `<function at line ${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}>`;
+  // A callback is named by the call it is passed to, which stays when lines above it move: <some callback>.
+  if (p && ts.isCallExpression(p) && p.arguments.includes(node)) {
+    const callee = p.expression;
+    const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : ts.isIdentifier(callee) ? callee.text : 'call';
+    return `<${name} callback>`;
+  }
+  return '<function>';
 }
 
 /** Every function-like node of a file, with its qualified name, and whether the module or a top-level class declares it. */
@@ -655,7 +1071,6 @@ function route(fn, imports, declared) {
   }
   if (foreign.size) return { kind: 'foreign', detail: `uses ${[...foreign].sort()[0]}, a package with no LexLean model` };
   if (effect.size) return { kind: 'effect', effect: [...effect].sort()[0] };
-  if (!fn.top) return { kind: 'residue', reason: 'closure', detail: 'closure outside the lift: a nested function, callback or object method' };
   return null;
 }
 
@@ -680,7 +1095,8 @@ function topo(lifted) {
   return order;
 }
 
-const OPTIONS = { allowJs: true, checkJs: true, noEmit: true, strict: true, target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext,
+// noUncheckedIndexedAccess: an element read may be undefined, as it is at run time, so the checker never narrows one.
+const OPTIONS = { allowJs: true, checkJs: true, noEmit: true, strict: true, noUncheckedIndexedAccess: true, target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext,
   moduleResolution: ts.ModuleResolutionKind.Bundler, skipLibCheck: true, types: [], noLib: false };
 
 /** Route and lift every function under root. Returns { rows, fns }: the register rows and the lifted functions in definition order. */
@@ -690,7 +1106,7 @@ export function liftTree(root, vectors = 12) {
   const declared = declaredPackages(base);
   const program = ts.createProgram(files, OPTIONS);
   const checker = program.getTypeChecker();
-  const rows = [], all = [], used = new Set();
+  const rows = [], all = [], used = new Set(), replayed = { checked: 0, wrong: 0 };
   const ident = (rel, qual) => {
     const stem = `js_${rel}_${qual}`.replace(/[^A-Za-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
     let name = stem;
@@ -712,9 +1128,10 @@ export function liftTree(root, vectors = 12) {
       progress = false;
       for (const fn of [...pending]) {
         try {
+          fn.captures = capturesOf(fn, checker);
           signature(fn, checker);
           fn.callees = new Set();
-          const [body, type] = liftBody(fn, lifted);
+          const [body, type] = liftBody(fn, lifted, checker);
           fn.lex ??= ident(rel, fn.qual);
           fn.body = body; fn.rtype = type;
           lifted.set(fn.key, fn);
@@ -731,21 +1148,50 @@ export function liftTree(root, vectors = 12) {
       const vecs = [];
       let bad = null, run = null;
       try { run = original(fn, lifted); } catch { bad = 'vectors: Node could not load the function outside its module'; }
-      for (const args of run ? samples(fn, vectors) : []) {
+      let unheld = 0;
+      for (const args of run ? samples(fn, vectors + (fn.dynamic ? 4 : 0)) : []) {
         let r;
         try { r = run(args); } catch { continue; }
-        if (typeOf(r) !== fn.rtype) { bad = `type outside the lift: Node returned a ${r === null ? 'null' : typeof r} where the lift infers ${fn.rtype}`; break; }
-        if (typeof r === 'number' && !Number.isSafeInteger(r)) { bad = 'float outside the lift: Node returned a number that is not a safe integer'; break; }
+        // A value the model does not hold, met on an input of no one type, is outside what the lift claims: that input
+        // is not a vector. On inputs of known types, the same answer refuses the function.
+        const held = fn.rtype === DYN ? jsValue(r, run.plain) !== null : typeOf(r) === fn.rtype && (typeof r !== 'number' || Number.isSafeInteger(r));
+        if (!held && fn.untyped) { unheld += 1; continue; }
+        if (typeOf(r) !== fn.rtype && fn.rtype !== DYN) { bad = `type outside the lift: Node returned a ${r === null ? 'null' : typeof r} where the lift infers ${fn.rtype}`; break; }
+        if (!held) { bad = 'float outside the lift: Node returned a number that is not a safe integer'; break; }
         vecs.push([args, r]);
       }
+      fn.plain = run?.plain;
+      fn.unheld = unheld;
       if (bad || !vecs.length) {
         verdict.set(fn, { kind: 'residue', reason: bad ? bad.split(' ')[0].replace(':', '') : 'vectors', detail: bad ?? 'vectors: Node threw on every sampled input' });
         lifted.delete(key);
       } else {
         fn.vectors = vecs;
         verdict.set(fn, { kind: 'lifted', definition: `Lifted::${fn.lex}` });
-        if (fn.numeric) verdict.get(fn).divergence = 'numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero; the vectors cover only inputs Node answered';
+        const notes = [];
+        if (fn.numeric) notes.push('numbers are exact integers in the model: it and JavaScript agree while every input and intermediate value is a safe integer, and negative zero is zero');
+        if (fn.coerce) notes.push('+ or an order over values of no one type: where JavaScript would convert a value the model does not (undefined to NaN, a string to a number), the model answers undefined or false');
+        if (fn.identity) notes.push('=== or includes over two values that may be objects: the model holds no object identity and answers false where JavaScript compares one object with itself');
+        if (fn.objectWalk) notes.push('Object.keys, values or entries: the model reads a plain object; of an array or a string it answers an empty list');
+        if (fn.unheld) notes.push(`${fn.unheld} sampled input${fn.unheld === 1 ? '' : 's'} gave a value the model does not hold (NaN, a fraction, an instance) and ${fn.unheld === 1 ? 'is' : 'are'} not a vector`);
+        if (notes.length) verdict.get(fn).divergence = `${notes.join('; ')}; the vectors cover only inputs Node answered`;
       }
+    }
+    // Each lifted function, run here on its own vectors: one the model answers otherwise than Node is refused now,
+    // not left as a theorem the kernel will refuse.
+    const replay = runtimeReplay();
+    for (const fn of topo(lifted)) {
+      if (!lifted.has(fn.key)) continue;
+      const theorems = replay.load('Lifted', render([fn]).text);
+      const wrong = theorems.map((t) => replay.holds(t)).filter((h) => h !== true);
+      if (wrong.length) {
+        const why = wrong.find((h) => h instanceof Error);
+        if (process.env.UORJ_REPLAY_DEBUG) fn.vectors.forEach(([a, res], i) => { if (replay.holds(theorems[i]) !== true) console.error("replay", fn.qual, literal(a), literal(res)); });
+        verdict.set(fn, { kind: 'residue', reason: 'replay', detail: `replay: the model answers otherwise than Node on ${wrong.length} of ${theorems.length} vectors${why ? ` (${why.message.slice(0, 60)})` : ''}` });
+        lifted.delete(fn.key);
+        replayed.wrong += 1;
+      }
+      replayed.checked += 1;
     }
     for (let changed = true; changed;) {
       changed = false;
@@ -764,20 +1210,22 @@ export function liftTree(root, vectors = 12) {
     }
     all.push(...topo(lifted));
   }
-  return { rows, fns: all, files: files.length };
+  return { rows, fns: all, files: files.length, replayed };
 }
 
 /** The LexLean module of the lifted functions, with one theorem per Node vector. */
 export function render(fns, module = 'Lifted', title = 'Text application model') {
   const head = [`\\begin{lexlean}{${module}}`, '\\useglossary{lexlean.std.bool@1.2.0}', '\\useglossary{lexlean.std.nat@1.2.0}', '\\useglossary{prism.arch@1.0.0}',
-    '\\importmodule{JsNum}', '\\importmodule{JsStr}', `\\title{${title}}`, '\\begin{semanticmodule}'];
+    '\\importmodule{JsNum}', '\\importmodule{JsStr}', '\\importmodule{JsValue}', `\\title{${title}}`, '\\begin{semanticmodule}'];
   const body = [], theorems = [];
   for (const fn of fns) {
     const params = fn.params.map((p) => `p_${sanitize(p)} : ${LEX_TYPE[fn.ptypes[p]]}`).join(', ');
     body.push(`definition{\n  name: ${fn.lex},\n  parameters: [${params}],\n  result: ${LEX_TYPE[fn.rtype]},\n  body: ${fn.body}\n}\n`);
     fn.vectors.forEach(([args, r], i) => {
-      const call = args.length ? `(${fn.lex} ${args.map(valueText).join(' ')})` : `(${fn.lex})`;
-      const statement = fn.rtype === BOOL ? `(${call} = ${valueText(r)})` : `(${equalText(call, valueText(r), fn.rtype)} = true)`;
+      const arg = (v, i2) => (fn.ptypes[fn.params[i2]] === DYN ? jsValue(v) : valueText(v));
+      const call = args.length ? `(${fn.lex} ${args.map(arg).join(' ')})` : `(${fn.lex})`;
+      const answer = fn.rtype === DYN ? jsValue(r, fn.plain) : valueText(r);
+      const statement = fn.rtype === BOOL ? `(${call} = ${answer})` : `(${equalText(call, answer, fn.rtype)} = true)`;
       const name = `v_${fn.lex}_${i + 1}`;
       theorems.push(`${module}.${name}`);
       body.push(`theorem{\n  name: ${name},\n  parameters: [],\n  statement: ${statement},\n  proof: decide{},\n  axioms: []\n}\n`);

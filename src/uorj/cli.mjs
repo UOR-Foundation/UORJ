@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { census, liftTree, render } from './lift.mjs';
 import { frontier } from './register.mjs';
+import { jsValueText } from '../../model/jsvalue.mjs';
 import * as routes from './routes.mjs';
 
 const { ROOT } = routes;
@@ -19,12 +20,32 @@ function write(file, text) {
   fs.writeFileSync(file, text, 'utf8');
 }
 
+// Lean's kernel needs far less memory for many small modules than for a few large ones (measured by UOPython on
+// this machine: 19 modules of about 500 KB checked in 5 minutes, 3 of 2.5 MB did not finish). Lifts call only
+// functions of their own source file, so a module is cut between files once it passes this size.
+const MODULE_BYTES = 500 * 1024;
+
 function liftTo(source, out, registerFile) {
-  const { rows, fns, files } = liftTree(source);
-  const { text, theorems } = render(fns);
-  write(path.join(out, 'Lifted.lex.tex'), text);
+  const { rows, fns, files, replayed } = liftTree(source);
+  const parts = [[]];
+  let size = 0;
+  for (let i = 0; i < fns.length; i += 1) {
+    const fn = fns[i];
+    const bytes = render([fn]).text.length;
+    if (size + bytes > MODULE_BYTES && parts.at(-1).length && fn.rel !== fns[i - 1].rel) { parts.push([]); size = 0; }
+    parts.at(-1).push(fn);
+    size += bytes;
+  }
+  const theorems = [];
+  for (const [file] of fs.existsSync(out) ? fs.readdirSync(out).map((f) => [f]) : []) if (/^Lifted\d+\.lex\.tex$/.test(file)) fs.rmSync(path.join(out, file));
+  parts.forEach((part, i) => {
+    const module = i === 0 ? 'Lifted' : `Lifted${i + 1}`;
+    const done = render(part, module);
+    write(path.join(out, `${module}.lex.tex`), done.text);
+    theorems.push(...done.theorems);
+  });
   write(registerFile ?? path.join(out, 'frontier.toml'), frontier(rows, path.basename(path.resolve(source))));
-  return { rows, theorems, files };
+  return { rows, theorems, files, replayed };
 }
 
 const count = (rows) => Object.fromEntries(['lifted', 'residue', 'foreign', 'effect'].map((k) => [k, rows.filter((r) => r.kind === k).length]));
@@ -45,10 +66,13 @@ function model() {
   const app = fs.readFileSync(path.join(ROOT, 'model/App.lex.tex.in'), 'utf8')
     .replace('ACCEPTANCE', acceptance.text).replace('REQUEST_MAX', String(routes.limit(table))).replace('RESPONSE_MAX', String(acceptance.longest));
   write(path.join(ROOT, 'app/src/App.lex.tex'), app);
+  const value = jsValueText();
+  write(path.join(ROOT, 'app/src/JsValue.lex.tex'), value.text);
   const { rows, theorems } = liftTo(path.join(ROOT, 'model/first.js'), path.join(ROOT, 'app/src'), path.join(ROOT, 'frontier.toml'));
   const ids = path.join(ROOT, 'model/ids.toml');
-  write(ids, nameTheorems(fs.readFileSync(ids, 'utf8'), 'UJ-09', theorems));
+  write(ids, nameTheorems(nameTheorems(fs.readFileSync(ids, 'utf8'), 'UJ-09', theorems), 'UJ-11', value.theorems));
   console.log(`routes: ${table.length} routes, ${vectors.names.length} vector theorems, request limit ${routes.limit(table)}`);
+  console.log(`values: ${value.theorems.length} theorems of JsValue`);
   console.log(`first lift: ${count(rows).lifted} of ${rows.length} functions lifted, ${theorems.length} vector theorems`);
 }
 
@@ -59,9 +83,10 @@ function main(argv) {
     return 0;
   }
   if (cmd === 'lift' && (argv.length === 2 || argv.length === 3)) {
-    const { rows, theorems, files } = liftTo(a, b ?? 'out');
+    const { rows, theorems, files, replayed } = liftTo(a, b ?? 'out');
     const c = count(rows);
     console.log(`${files} files, ${rows.length} functions: ${Object.entries(c).map(([k, v]) => `${v} ${k}`).join(', ')}; ${theorems.length} vector theorems`);
+    if (replayed.wrong) console.log(`replay refused ${replayed.wrong} of ${replayed.checked} lifts whose model answered otherwise than Node`);
     return 0;
   }
   if (cmd === 'census' && argv.length === 2) {

@@ -1,0 +1,1010 @@
+\begin{lexlean}{JsValue}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{JsNum}
+\importmodule{JsStr}
+\title{Text application model}
+\begin{semanticmodule}
+inductive{
+  name: Value,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: Undefined, fields: []},
+    {name: Null, fields: []},
+    {name: Bool, fields: [Bool]},
+    {name: Num, fields: [JsNum::Value]},
+    {name: Str, fields: [(List Nat)]},
+    {name: Nil, fields: []},
+    {name: Cons, fields: [Value, Value]},
+    {name: ObjEnd, fields: []},
+    {name: Entry, fields: [(List Nat), Value, Value]}
+  ]
+}
+
+definition{
+  name: undef,
+  parameters: [],
+  result: Value,
+  body: (ctor Value.Undefined)
+}
+
+definition{
+  name: null,
+  parameters: [],
+  result: Value,
+  body: (ctor Value.Null)
+}
+
+definition{
+  name: ofBool,
+  parameters: [b : Bool],
+  result: Value,
+  body: (ctor Value.Bool b)
+}
+
+definition{
+  name: ofNum,
+  parameters: [n : JsNum::Value],
+  result: Value,
+  body: (ctor Value.Num n)
+}
+
+definition{
+  name: ofStr,
+  parameters: [s : (List Nat)],
+  result: Value,
+  body: (ctor Value.Str s)
+}
+
+definition{
+  name: truthy,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b => b
+    | Value.Num n => (not (JsNum::eq n (JsNum::lit 0)))
+    | Value.Str s => (JsStr::truthy s)
+    | Value.Nil => true
+    | Value.Cons h t => true
+    | Value.ObjEnd => true
+    | Value.Entry k x r => true)
+}
+
+definition{
+  name: isNullish,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.Undefined => true
+    | Value.Null => true
+    | Value.Bool b => false
+    | Value.Num n => false
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => false
+    | Value.ObjEnd => false
+    | Value.Entry k x r => false)
+}
+
+definition{
+  name: isUndefined,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.Undefined => true
+    | Value.Null => false
+    | Value.Bool b => false
+    | Value.Num n => false
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => false
+    | Value.ObjEnd => false
+    | Value.Entry k x r => false)
+}
+
+definition{
+  name: isNull,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.Undefined => false
+    | Value.Null => true
+    | Value.Bool b => false
+    | Value.Num n => false
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => false
+    | Value.ObjEnd => false
+    | Value.Entry k x r => false)
+}
+
+definition{
+  name: isArray,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b => false
+    | Value.Num n => false
+    | Value.Str s => false
+    | Value.Nil => true
+    | Value.Cons h t => true
+    | Value.ObjEnd => false
+    | Value.Entry k x r => false)
+}
+
+definition{
+  name: typeOf,
+  parameters: [v : Value],
+  result: (List Nat),
+  body: (match v
+    | Value.Undefined => (cons 117 (cons 110 (cons 100 (cons 101 (cons 102 (cons 105 (cons 110 (cons 101 (cons 100 (nil Nat))))))))))
+    | Value.Null => (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (nil Nat)))))))
+    | Value.Bool b => (cons 98 (cons 111 (cons 111 (cons 108 (cons 101 (cons 97 (cons 110 (nil Nat))))))))
+    | Value.Num n => (cons 110 (cons 117 (cons 109 (cons 98 (cons 101 (cons 114 (nil Nat)))))))
+    | Value.Str s => (cons 115 (cons 116 (cons 114 (cons 105 (cons 110 (cons 103 (nil Nat)))))))
+    | Value.Nil => (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (nil Nat)))))))
+    | Value.Cons h t => (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (nil Nat)))))))
+    | Value.ObjEnd => (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (nil Nat)))))))
+    | Value.Entry k x r => (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (nil Nat))))))))
+}
+
+definition{
+  name: asNum,
+  parameters: [v : Value],
+  result: JsNum::Value,
+  body: (match v
+    | Value.Undefined => (JsNum::lit 0)
+    | Value.Null => (JsNum::lit 0)
+    | Value.Bool b => (JsNum::lit 0)
+    | Value.Num n => n
+    | Value.Str s => (JsNum::lit 0)
+    | Value.Nil => (JsNum::lit 0)
+    | Value.Cons h t => (JsNum::lit 0)
+    | Value.ObjEnd => (JsNum::lit 0)
+    | Value.Entry k x r => (JsNum::lit 0))
+}
+
+definition{
+  name: asStr,
+  parameters: [v : Value],
+  result: (List Nat),
+  body: (match v
+    | Value.Undefined => (nil Nat)
+    | Value.Null => (nil Nat)
+    | Value.Bool b => (nil Nat)
+    | Value.Num n => (nil Nat)
+    | Value.Str s => s
+    | Value.Nil => (nil Nat)
+    | Value.Cons h t => (nil Nat)
+    | Value.ObjEnd => (nil Nat)
+    | Value.Entry k x r => (nil Nat))
+}
+
+definition{
+  name: asBool,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b => b
+    | Value.Num n => false
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => false
+    | Value.ObjEnd => false
+    | Value.Entry k x r => false)
+}
+
+definition{
+  name: size,
+  parameters: [v : Value],
+  result: Nat,
+  body: (match v
+    | Value.Undefined => 1
+    | Value.Null => 1
+    | Value.Bool b => 1
+    | Value.Num n => 1
+    | Value.Str s => 1
+    | Value.Nil => 1
+    | Value.Cons h t => (((size h) + (size t)) + 1)
+    | Value.ObjEnd => 1
+    | Value.Entry k x r => (((size x) + (size r)) + 1)),
+  recursive_argument: v
+}
+
+definition{
+  name: count,
+  parameters: [v : Value],
+  result: Nat,
+  body: (match v
+    | Value.Undefined => 0
+    | Value.Null => 0
+    | Value.Bool b => 0
+    | Value.Num n => 0
+    | Value.Str s => 0
+    | Value.Nil => 0
+    | Value.Cons h t => ((count t) + 1)
+    | Value.ObjEnd => 0
+    | Value.Entry k x r => ((count r) + 1)),
+  recursive_argument: v
+}
+
+definition{
+  name: at,
+  parameters: [l : Value, i : Nat],
+  result: Value,
+  body: (match l
+    | Value.Undefined => (ctor Value.Undefined)
+    | Value.Null => (ctor Value.Undefined)
+    | Value.Bool b => (ctor Value.Undefined)
+    | Value.Num n => (ctor Value.Undefined)
+    | Value.Str s => (ctor Value.Undefined)
+    | Value.Nil => (ctor Value.Undefined)
+    | Value.Cons h t => (match i | Nat.zero => h | Nat.succ j => (at t j))
+    | Value.ObjEnd => (ctor Value.Undefined)
+    | Value.Entry k x r => (ctor Value.Undefined)),
+  recursive_argument: l
+}
+
+definition{
+  name: index,
+  parameters: [l : Value, i : JsNum::Value],
+  result: Value,
+  body: (if (project i negative) then (ctor Value.Undefined) else (at l (project i magnitude)))
+}
+
+definition{
+  name: unitAt,
+  parameters: [s : (List Nat), i : Nat],
+  result: Value,
+  body: (match s
+    | List.nil => (ctor Value.Undefined)
+    | List.cons c r => (match i | Nat.zero => (ctor Value.Str (cons c (nil Nat))) | Nat.succ j => (unitAt r j))),
+  recursive_argument: s
+}
+
+definition{
+  name: append,
+  parameters: [l : Value, v : Value],
+  result: Value,
+  body: (match l
+    | Value.Undefined => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Null => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Bool b => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Num n => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Str s => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Nil => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Cons h t => (ctor Value.Cons h (append t v))
+    | Value.ObjEnd => (ctor Value.Cons v (ctor Value.Nil))
+    | Value.Entry k x r => (ctor Value.Cons v (ctor Value.Nil))),
+  recursive_argument: l
+}
+
+definition{
+  name: get,
+  parameters: [d : Value, key : (List Nat)],
+  result: Value,
+  body: (match d
+    | Value.Undefined => (ctor Value.Undefined)
+    | Value.Null => (ctor Value.Undefined)
+    | Value.Bool b => (ctor Value.Undefined)
+    | Value.Num n => (ctor Value.Undefined)
+    | Value.Str s => (ctor Value.Undefined)
+    | Value.Nil => (ctor Value.Undefined)
+    | Value.Cons h t => (ctor Value.Undefined)
+    | Value.ObjEnd => (ctor Value.Undefined)
+    | Value.Entry k x r => (if (JsStr::eq k key) then x else (get r key))),
+  recursive_argument: d
+}
+
+definition{
+  name: hasKey,
+  parameters: [d : Value, key : (List Nat)],
+  result: Bool,
+  body: (match d
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b => false
+    | Value.Num n => false
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => false
+    | Value.ObjEnd => false
+    | Value.Entry k x r => ((JsStr::eq k key) || (hasKey r key))),
+  recursive_argument: d
+}
+
+definition{
+  name: put,
+  parameters: [d : Value, key : (List Nat), v : Value],
+  result: Value,
+  body: (match d
+    | Value.Undefined => (ctor Value.Entry key v (ctor Value.ObjEnd))
+    | Value.Null => (ctor Value.Entry key v (ctor Value.ObjEnd))
+    | Value.Bool b => (ctor Value.Entry key v (ctor Value.ObjEnd))
+    | Value.Num n => (ctor Value.Entry key v (ctor Value.ObjEnd))
+    | Value.Str s => (ctor Value.Entry key v (ctor Value.ObjEnd))
+    | Value.Nil => (ctor Value.Entry key v (ctor Value.ObjEnd))
+    | Value.Cons h t => (ctor Value.Entry key v (ctor Value.ObjEnd))
+    | Value.ObjEnd => (ctor Value.Entry key v (ctor Value.ObjEnd))
+    | Value.Entry k x r => (if (JsStr::eq k key) then (ctor Value.Entry k v r) else (ctor Value.Entry k x (put r key v)))),
+  recursive_argument: d
+}
+
+definition{
+  name: keys,
+  parameters: [v : Value],
+  result: Value,
+  body: (match v
+    | Value.Undefined => (ctor Value.Nil)
+    | Value.Null => (ctor Value.Nil)
+    | Value.Bool b => (ctor Value.Nil)
+    | Value.Num n => (ctor Value.Nil)
+    | Value.Str s => (ctor Value.Nil)
+    | Value.Nil => (ctor Value.Nil)
+    | Value.Cons h t => (ctor Value.Nil)
+    | Value.ObjEnd => (ctor Value.Nil)
+    | Value.Entry k x r => (ctor Value.Cons (ctor Value.Str k) (keys r))),
+  recursive_argument: v
+}
+
+definition{
+  name: values,
+  parameters: [v : Value],
+  result: Value,
+  body: (match v
+    | Value.Undefined => (ctor Value.Nil)
+    | Value.Null => (ctor Value.Nil)
+    | Value.Bool b => (ctor Value.Nil)
+    | Value.Num n => (ctor Value.Nil)
+    | Value.Str s => (ctor Value.Nil)
+    | Value.Nil => (ctor Value.Nil)
+    | Value.Cons h t => (ctor Value.Nil)
+    | Value.ObjEnd => (ctor Value.Nil)
+    | Value.Entry k x r => (ctor Value.Cons x (values r))),
+  recursive_argument: v
+}
+
+definition{
+  name: entries,
+  parameters: [v : Value],
+  result: Value,
+  body: (match v
+    | Value.Undefined => (ctor Value.Nil)
+    | Value.Null => (ctor Value.Nil)
+    | Value.Bool b => (ctor Value.Nil)
+    | Value.Num n => (ctor Value.Nil)
+    | Value.Str s => (ctor Value.Nil)
+    | Value.Nil => (ctor Value.Nil)
+    | Value.Cons h t => (ctor Value.Nil)
+    | Value.ObjEnd => (ctor Value.Nil)
+    | Value.Entry k x r => (ctor Value.Cons (ctor Value.Cons (ctor Value.Str k) (ctor Value.Cons x (ctor Value.Nil))) (entries r))),
+  recursive_argument: v
+}
+
+definition{
+  name: prop,
+  parameters: [v : Value, key : (List Nat)],
+  result: Value,
+  body: (match v
+    | Value.Undefined => (ctor Value.Undefined)
+    | Value.Null => (ctor Value.Undefined)
+    | Value.Bool b => (ctor Value.Undefined)
+    | Value.Num n => (ctor Value.Undefined)
+    | Value.Str s => (if (JsStr::eq key (cons 108 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat)))))))) then (ctor Value.Num (JsStr::len s)) else (ctor Value.Undefined))
+    | Value.Nil => (if (JsStr::eq key (cons 108 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat)))))))) then (ctor Value.Num (JsNum::lit 0)) else (ctor Value.Undefined))
+    | Value.Cons h t => (if (JsStr::eq key (cons 108 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat)))))))) then (ctor Value.Num (JsNum::lit (count v))) else (ctor Value.Undefined))
+    | Value.ObjEnd => (ctor Value.Undefined)
+    | Value.Entry k x r => (get v key))
+}
+
+definition{
+  name: subscript,
+  parameters: [base : Value, key : Value],
+  result: Value,
+  body: (match key
+    | Value.Undefined => (ctor Value.Undefined)
+    | Value.Null => (ctor Value.Undefined)
+    | Value.Bool b => (ctor Value.Undefined)
+    | Value.Num n => (match base
+    | Value.Undefined => (ctor Value.Undefined)
+    | Value.Null => (ctor Value.Undefined)
+    | Value.Bool b7 => (ctor Value.Undefined)
+    | Value.Num n7 => (ctor Value.Undefined)
+    | Value.Str s7 => (if (project n negative) then (ctor Value.Undefined) else (unitAt s7 (project n magnitude)))
+    | Value.Nil => (index base n)
+    | Value.Cons h7 t7 => (index base n)
+    | Value.ObjEnd => (ctor Value.Undefined)
+    | Value.Entry k7 x7 r7 => (get base (JsStr::ofNum n)))
+    | Value.Str s => (prop base s)
+    | Value.Nil => (ctor Value.Undefined)
+    | Value.Cons h t => (ctor Value.Undefined)
+    | Value.ObjEnd => (ctor Value.Undefined)
+    | Value.Entry k x r => (ctor Value.Undefined))
+}
+
+definition{
+  name: sameF,
+  parameters: [fuel : Nat, a : Value, b : Value],
+  result: Bool,
+  body: (match fuel
+    | Nat.zero => false
+    | Nat.succ f => (match a
+    | Value.Undefined => (match b
+    | Value.Undefined => true
+    | Value.Null => false
+    | Value.Bool b2 => false
+    | Value.Num n2 => false
+    | Value.Str s2 => false
+    | Value.Nil => false
+    | Value.Cons h2 t2 => false
+    | Value.ObjEnd => false
+    | Value.Entry k2 x2 r2 => false)
+    | Value.Null => (match b
+    | Value.Undefined => false
+    | Value.Null => true
+    | Value.Bool b2 => false
+    | Value.Num n2 => false
+    | Value.Str s2 => false
+    | Value.Nil => false
+    | Value.Cons h2 t2 => false
+    | Value.ObjEnd => false
+    | Value.Entry k2 x2 r2 => false)
+    | Value.Bool p => (match b
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b2 => ((p && b2) || ((not p) && (not b2)))
+    | Value.Num n2 => false
+    | Value.Str s2 => false
+    | Value.Nil => false
+    | Value.Cons h2 t2 => false
+    | Value.ObjEnd => false
+    | Value.Entry k2 x2 r2 => false)
+    | Value.Num a1 => (match b
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b2 => false
+    | Value.Num n2 => (JsNum::eq a1 n2)
+    | Value.Str s2 => false
+    | Value.Nil => false
+    | Value.Cons h2 t2 => false
+    | Value.ObjEnd => false
+    | Value.Entry k2 x2 r2 => false)
+    | Value.Str a1 => (match b
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b2 => false
+    | Value.Num n2 => false
+    | Value.Str s2 => (JsStr::eq a1 s2)
+    | Value.Nil => false
+    | Value.Cons h2 t2 => false
+    | Value.ObjEnd => false
+    | Value.Entry k2 x2 r2 => false)
+    | Value.Nil => (match b
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b2 => false
+    | Value.Num n2 => false
+    | Value.Str s2 => false
+    | Value.Nil => true
+    | Value.Cons h2 t2 => false
+    | Value.ObjEnd => false
+    | Value.Entry k2 x2 r2 => false)
+    | Value.Cons ha ta => (match b
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b2 => false
+    | Value.Num n2 => false
+    | Value.Str s2 => false
+    | Value.Nil => false
+    | Value.Cons h2 t2 => ((sameF f ha h2) && (sameF f ta t2))
+    | Value.ObjEnd => false
+    | Value.Entry k2 x2 r2 => false)
+    | Value.ObjEnd => (match b
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b2 => false
+    | Value.Num n2 => false
+    | Value.Str s2 => false
+    | Value.Nil => false
+    | Value.Cons h2 t2 => false
+    | Value.ObjEnd => true
+    | Value.Entry k2 x2 r2 => false)
+    | Value.Entry ak ax ar => (match b
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b2 => false
+    | Value.Num n2 => false
+    | Value.Str s2 => false
+    | Value.Nil => false
+    | Value.Cons h2 t2 => false
+    | Value.ObjEnd => false
+    | Value.Entry k2 x2 r2 => ((JsStr::eq ak k2) && ((sameF f ax x2) && (sameF f ar r2)))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: same,
+  parameters: [a : Value, b : Value],
+  result: Bool,
+  body: (sameF (((size a) + (size b)) + 1) a b)
+}
+
+definition{
+  name: primitive,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.Undefined => true
+    | Value.Null => true
+    | Value.Bool b => true
+    | Value.Num n => true
+    | Value.Str s => true
+    | Value.Nil => false
+    | Value.Cons h t => false
+    | Value.ObjEnd => false
+    | Value.Entry k x r => false)
+}
+
+definition{
+  name: strictEq,
+  parameters: [a : Value, b : Value],
+  result: Bool,
+  body: ((primitive a) && ((primitive b) && (same a b)))
+}
+
+definition{
+  name: includes,
+  parameters: [l : Value, v : Value],
+  result: Bool,
+  body: (match l
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b => false
+    | Value.Num n => false
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => ((strictEq h v) || (includes t v))
+    | Value.ObjEnd => false
+    | Value.Entry k x r => false),
+  recursive_argument: l
+}
+
+definition{
+  name: indexFrom,
+  parameters: [l : Value, v : Value, i : Nat],
+  result: JsNum::Value,
+  body: (match l
+    | Value.Undefined => (JsNum::litNeg 1)
+    | Value.Null => (JsNum::litNeg 1)
+    | Value.Bool b => (JsNum::litNeg 1)
+    | Value.Num n => (JsNum::litNeg 1)
+    | Value.Str s => (JsNum::litNeg 1)
+    | Value.Nil => (JsNum::litNeg 1)
+    | Value.Cons h t => (if (strictEq h v) then (JsNum::lit i) else (indexFrom t v (i + 1)))
+    | Value.ObjEnd => (JsNum::litNeg 1)
+    | Value.Entry k x r => (JsNum::litNeg 1)),
+  recursive_argument: l
+}
+
+definition{
+  name: indexOf,
+  parameters: [l : Value, v : Value],
+  result: JsNum::Value,
+  body: (indexFrom l v 0)
+}
+
+definition{
+  name: codePointsF,
+  parameters: [fuel : Nat, s : (List Nat)],
+  result: Value,
+  body: (match fuel
+    | Nat.zero => (ctor Value.Nil)
+    | Nat.succ f => (match s
+    | List.nil => (ctor Value.Nil)
+    | List.cons c r => (match r
+      | List.nil => (ctor Value.Cons (ctor Value.Str (cons c (nil Nat))) (ctor Value.Nil))
+      | List.cons d rr => (if (((55296 <=? c) && (c <? 56320)) && ((56320 <=? d) && (d <? 57344))) then (ctor Value.Cons (ctor Value.Str (cons c (cons d (nil Nat)))) (codePointsF f rr)) else (ctor Value.Cons (ctor Value.Str (cons c (nil Nat))) (codePointsF f r)))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: codePoints,
+  parameters: [s : (List Nat)],
+  result: Value,
+  body: (codePointsF ((prim length s : Nat) + 1) s)
+}
+
+definition{
+  name: iter,
+  parameters: [v : Value],
+  result: Value,
+  body: (match v
+    | Value.Undefined => (ctor Value.Nil)
+    | Value.Null => (ctor Value.Nil)
+    | Value.Bool b => (ctor Value.Nil)
+    | Value.Num n => (ctor Value.Nil)
+    | Value.Str s => (codePoints s)
+    | Value.Nil => v
+    | Value.Cons h t => v
+    | Value.ObjEnd => (ctor Value.Nil)
+    | Value.Entry k x r => (ctor Value.Nil))
+}
+
+definition{
+  name: textF,
+  parameters: [fuel : Nat, mode : Nat, sep : (List Nat), v : Value],
+  result: (List Nat),
+  body: (match fuel
+    | Nat.zero => (nil Nat)
+    | Nat.succ f => (if (mode =? 1) then (match v
+    | Value.Undefined => (nil Nat)
+    | Value.Null => (nil Nat)
+    | Value.Bool b => (nil Nat)
+    | Value.Num n => (nil Nat)
+    | Value.Str s => (nil Nat)
+    | Value.Nil => (nil Nat)
+    | Value.Cons h t => (JsStr::concat (textF f 2 sep h) (match t | Value.Cons h3 t3 => (JsStr::concat sep (textF f 1 sep t)) | Value.Undefined => (nil Nat) | Value.Null => (nil Nat) | Value.Bool b3 => (nil Nat) | Value.Num n3 => (nil Nat) | Value.Str s3 => (nil Nat) | Value.Nil => (nil Nat) | Value.ObjEnd => (nil Nat) | Value.Entry k3 x3 r3 => (nil Nat)))
+    | Value.ObjEnd => (nil Nat)
+    | Value.Entry k x r => (nil Nat)) else (match v
+    | Value.Undefined => (if (mode =? 2) then (nil Nat) else (cons 117 (cons 110 (cons 100 (cons 101 (cons 102 (cons 105 (cons 110 (cons 101 (cons 100 (nil Nat)))))))))))
+    | Value.Null => (if (mode =? 2) then (nil Nat) else (cons 110 (cons 117 (cons 108 (cons 108 (nil Nat))))))
+    | Value.Bool b4 => (if b4 then (cons 116 (cons 114 (cons 117 (cons 101 (nil Nat))))) else (cons 102 (cons 97 (cons 108 (cons 115 (cons 101 (nil Nat)))))))
+    | Value.Num n4 => (JsStr::ofNum n4)
+    | Value.Str s4 => s4
+    | Value.Nil => (nil Nat)
+    | Value.Cons h4 t4 => (textF f 1 (cons 44 (nil Nat)) v)
+    | Value.ObjEnd => (cons 91 (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (cons 32 (cons 79 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (cons 93 (nil Nat))))))))))))))))
+    | Value.Entry k4 x4 r4 => (cons 91 (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (cons 32 (cons 79 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (cons 93 (nil Nat))))))))))))))))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: text,
+  parameters: [v : Value],
+  result: (List Nat),
+  body: (textF ((size v) + 1) 0 (nil Nat) v)
+}
+
+definition{
+  name: join,
+  parameters: [l : Value, sep : (List Nat)],
+  result: (List Nat),
+  body: (textF ((size l) + 1) 1 sep l)
+}
+
+definition{
+  name: numeric,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.Undefined => false
+    | Value.Null => true
+    | Value.Bool b => true
+    | Value.Num n => true
+    | Value.Str s => false
+    | Value.Nil => false
+    | Value.Cons h t => false
+    | Value.ObjEnd => false
+    | Value.Entry k x r => false)
+}
+
+definition{
+  name: toNum,
+  parameters: [v : Value],
+  result: JsNum::Value,
+  body: (match v
+    | Value.Undefined => (JsNum::lit 0)
+    | Value.Null => (JsNum::lit 0)
+    | Value.Bool b5 => (if b5 then (JsNum::lit 1) else (JsNum::lit 0))
+    | Value.Num n5 => n5
+    | Value.Str s5 => (JsNum::lit 0)
+    | Value.Nil => (JsNum::lit 0)
+    | Value.Cons h5 t5 => (JsNum::lit 0)
+    | Value.ObjEnd => (JsNum::lit 0)
+    | Value.Entry k5 x5 r5 => (JsNum::lit 0))
+}
+
+definition{
+  name: textual,
+  parameters: [v : Value],
+  result: Bool,
+  body: (match v
+    | Value.Undefined => false
+    | Value.Null => false
+    | Value.Bool b => false
+    | Value.Num n => false
+    | Value.Str s => true
+    | Value.Nil => true
+    | Value.Cons h t => true
+    | Value.ObjEnd => true
+    | Value.Entry k x r => true)
+}
+
+definition{
+  name: add,
+  parameters: [a : Value, b : Value],
+  result: Value,
+  body: (if ((textual a) || (textual b)) then (ctor Value.Str (JsStr::concat (text a) (text b))) else (if ((numeric a) && (numeric b)) then (ctor Value.Num (JsNum::add (toNum a) (toNum b))) else (ctor Value.Undefined)))
+}
+
+definition{
+  name: digitsOf,
+  parameters: [s : (List Nat), acc : Nat],
+  result: (Option Nat),
+  body: (match s
+    | List.nil => (ctor Option.some [Nat] acc)
+    | List.cons c r => (if ((48 <=? c) && (c <=? 57)) then (digitsOf r ((prim multiply acc 10 : Nat) + (prim subtract c 48 : Nat))) else (ctor Option.none [Nat]))),
+  recursive_argument: s
+}
+
+definition{
+  name: unsigned,
+  parameters: [s : (List Nat), negative : Bool],
+  result: (Option JsNum::Value),
+  body: (match s
+    | List.nil => (ctor Option.none [JsNum::Value])
+    | List.cons c r => (match (digitsOf s 0)
+      | Option.none => (ctor Option.none [JsNum::Value])
+      | Option.some n => (ctor Option.some [JsNum::Value] (JsNum::make negative n))))
+}
+
+definition{
+  name: parse,
+  parameters: [s : (List Nat)],
+  result: (Option JsNum::Value),
+  body: (let t : (List Nat) := (JsStr::trim s); (match t
+    | List.nil => (ctor Option.some [JsNum::Value] (JsNum::lit 0))
+    | List.cons c r => (if (c =? 45) then (unsigned r true) else (if (c =? 43) then (unsigned r false) else (unsigned t false)))))
+}
+
+definition{
+  name: number,
+  parameters: [v : Value],
+  result: (Option JsNum::Value),
+  body: (match v
+    | Value.Undefined => (ctor Option.none [JsNum::Value])
+    | Value.Null => (ctor Option.some [JsNum::Value] (JsNum::lit 0))
+    | Value.Bool b => (ctor Option.some [JsNum::Value] (if b then (JsNum::lit 1) else (JsNum::lit 0)))
+    | Value.Num n => (ctor Option.some [JsNum::Value] n)
+    | Value.Str s => (parse s)
+    | Value.Nil => (parse (text v))
+    | Value.Cons h t => (parse (text v))
+    | Value.ObjEnd => (parse (text v))
+    | Value.Entry k x r => (parse (text v)))
+}
+
+definition{
+  name: order,
+  parameters: [a : Value, b : Value, orEqual : Bool],
+  result: Bool,
+  body: (if ((textual a) && (textual b)) then (if orEqual then (not (JsStr::lt (text b) (text a))) else (JsStr::lt (text a) (text b))) else (match (number a)
+    | Option.none => false
+    | Option.some x => (match (number b)
+      | Option.none => false
+      | Option.some y => (if orEqual then (not (JsNum::lt y x)) else (JsNum::lt x y)))))
+}
+
+definition{
+  name: lt,
+  parameters: [a : Value, b : Value],
+  result: Bool,
+  body: (order a b false)
+}
+
+definition{
+  name: le,
+  parameters: [a : Value, b : Value],
+  result: Bool,
+  body: (order a b true)
+}
+
+theorem{
+  name: an_empty_array_is_truthy,
+  parameters: [],
+  statement: ((truthy (ctor Value.Nil)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: an_empty_object_is_truthy,
+  parameters: [],
+  statement: ((truthy (ctor Value.ObjEnd)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: typeof_null_is_object,
+  parameters: [],
+  statement: ((JsStr::eq (typeOf (ctor Value.Null)) (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: typeof_an_array_is_object,
+  parameters: [],
+  statement: ((JsStr::eq (typeOf (ctor Value.Cons (ctor Value.Num (JsNum::lit 1)) (ctor Value.Nil))) (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: a_string_iterates_by_code_point,
+  parameters: [],
+  statement: ((same (iter (ctor Value.Str (cons 97 (cons 55357 (cons 56832 (nil Nat)))))) (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 55357 (cons 56832 (nil Nat)))) (ctor Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: iteration_preserves_isolated_surrogates_and_pairs,
+  parameters: [],
+  statement: ((same (iter (ctor Value.Str (cons 55296 (cons 97 (cons 56320 (cons 55357 (cons 56832 (cons 55296 (nil Nat))))))))) (ctor Value.Cons (ctor Value.Str (cons 55296 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 56320 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 55357 (cons 56832 (nil Nat)))) (ctor Value.Cons (ctor Value.Str (cons 55296 (nil Nat))) (ctor Value.Nil))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: iteration_empty_string_is_empty,
+  parameters: [],
+  statement: ((same (iter (ctor Value.Str (nil Nat))) (ctor Value.Nil)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: a_strings_length_counts_code_units,
+  parameters: [],
+  statement: ((same (prop (ctor Value.Str (cons 97 (cons 55357 (cons 56832 (nil Nat))))) (cons 108 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat)))))))) (ctor Value.Num (JsNum::lit 3))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: join_writes_null_and_undefined_as_nothing,
+  parameters: [],
+  statement: ((JsStr::eq (join (ctor Value.Cons (ctor Value.Num (JsNum::lit 1)) (ctor Value.Cons (ctor Value.Null) (ctor Value.Cons (ctor Value.Undefined) (ctor Value.Cons (ctor Value.Str (cons 120 (nil Nat))) (ctor Value.Nil))))) (cons 45 (nil Nat))) (cons 49 (cons 45 (cons 45 (cons 45 (cons 120 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: string_of_a_nested_array_joins_with_commas,
+  parameters: [],
+  statement: ((JsStr::eq (text (ctor Value.Cons (ctor Value.Num (JsNum::lit 1)) (ctor Value.Cons (ctor Value.Cons (ctor Value.Num (JsNum::lit 2)) (ctor Value.Cons (ctor Value.Num (JsNum::lit 3)) (ctor Value.Nil))) (ctor Value.Nil)))) (cons 49 (cons 44 (cons 50 (cons 44 (cons 51 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: plus_with_an_array_joins_its_text,
+  parameters: [],
+  statement: ((same (add (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Cons (ctor Value.Num (JsNum::lit 1)) (ctor Value.Cons (ctor Value.Num (JsNum::lit 2)) (ctor Value.Nil)))) (ctor Value.Str (cons 97 (cons 49 (cons 44 (cons 50 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: plus_of_two_arrays_is_text,
+  parameters: [],
+  statement: ((same (add (ctor Value.Cons (ctor Value.Num (JsNum::lit 1)) (ctor Value.Nil)) (ctor Value.Cons (ctor Value.Num (JsNum::lit 2)) (ctor Value.Nil))) (ctor Value.Str (cons 49 (cons 50 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: true_plus_one_is_two,
+  parameters: [],
+  statement: ((same (add (ctor Value.Bool true) (ctor Value.Num (JsNum::lit 1))) (ctor Value.Num (JsNum::lit 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: a_missing_property_is_undefined,
+  parameters: [],
+  statement: ((isUndefined (prop (ctor Value.Entry (cons 97 (nil Nat)) (ctor Value.Num (JsNum::lit 1)) (ctor Value.ObjEnd)) (cons 98 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: an_object_keeps_its_keys_in_insertion_order,
+  parameters: [],
+  statement: ((same (keys (put (put (ctor Value.Entry (cons 98 (nil Nat)) (ctor Value.Num (JsNum::lit 1)) (ctor Value.ObjEnd)) (cons 97 (nil Nat)) (ctor Value.Num (JsNum::lit 2))) (cons 98 (nil Nat)) (ctor Value.Num (JsNum::lit 3)))) (ctor Value.Cons (ctor Value.Str (cons 98 (nil Nat))) (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: a_negative_index_reads_undefined,
+  parameters: [],
+  statement: ((isUndefined (index (ctor Value.Cons (ctor Value.Num (JsNum::lit 1)) (ctor Value.Cons (ctor Value.Num (JsNum::lit 2)) (ctor Value.Nil))) (JsNum::litNeg 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: includes_compares_primitives_by_value,
+  parameters: [],
+  statement: ((includes (ctor Value.Cons (ctor Value.Str (cons 97 (nil Nat))) (ctor Value.Cons (ctor Value.Num (JsNum::lit 2)) (ctor Value.Nil))) (ctor Value.Num (JsNum::lit 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: index_of_a_missing_value_is_minus_one,
+  parameters: [],
+  statement: ((JsNum::eq (indexOf (ctor Value.Cons (ctor Value.Num (JsNum::lit 1)) (ctor Value.Nil)) (ctor Value.Num (JsNum::lit 2))) (JsNum::litNeg 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: a_string_index_reads_one_code_unit,
+  parameters: [],
+  statement: ((same (subscript (ctor Value.Str (cons 55357 (cons 56832 (nil Nat)))) (ctor Value.Num (JsNum::lit 1))) (ctor Value.Str (cons 56832 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: an_object_index_by_number_reads_its_text_key,
+  parameters: [],
+  statement: ((same (subscript (ctor Value.Entry (cons 49 (nil Nat)) (ctor Value.Str (cons 111 (cons 110 (cons 101 (nil Nat))))) (ctor Value.ObjEnd)) (ctor Value.Num (JsNum::lit 1))) (ctor Value.Str (cons 111 (cons 110 (cons 101 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: undefined_is_neither_below_nor_at_least_a_number,
+  parameters: [],
+  statement: (((not (le (ctor Value.Undefined) (ctor Value.Num (JsNum::lit 1)))) && (not (le (ctor Value.Num (JsNum::lit 1)) (ctor Value.Undefined)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: a_numeric_string_compares_as_its_number,
+  parameters: [],
+  statement: (((lt (ctor Value.Str (cons 32 (cons 49 (cons 48 (cons 32 (nil Nat)))))) (ctor Value.Num (JsNum::lit 20))) && (le (ctor Value.Str (nil Nat)) (ctor Value.Num (JsNum::lit 0)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: two_strings_compare_as_text,
+  parameters: [],
+  statement: ((lt (ctor Value.Str (cons 49 (cons 48 (nil Nat)))) (ctor Value.Str (cons 57 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: an_array_compares_as_its_text,
+  parameters: [],
+  statement: ((lt (ctor Value.Cons (ctor Value.Num (JsNum::lit 5)) (ctor Value.Nil)) (ctor Value.Num (JsNum::lit 6))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: two_arrays_are_never_strictly_equal_here,
+  parameters: [],
+  statement: ((not (strictEq (ctor Value.Cons (ctor Value.Num (JsNum::lit 1)) (ctor Value.Nil)) (ctor Value.Cons (ctor Value.Num (JsNum::lit 1)) (ctor Value.Nil)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+\end{semanticmodule}
+\end{lexlean}

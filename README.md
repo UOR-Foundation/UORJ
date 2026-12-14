@@ -92,9 +92,11 @@ and Node's answer decides.
 
 Measured, not claimed:
 
-- **This repository's `model/first.js`:** 8 of 13 functions lifted, 96 Node
-  vectors, all kernel-checked. The other five are refused as `float`, `loop`,
-  `array`, `untyped` and an `Async effect`.
+- **This repository's `model/first.js`:** 16 of 23 functions lifted, 215 Node
+  vectors, each replayed in Node against the lifted definitions; not yet
+  kernel-checked since values and nested functions were added. The other seven
+  are refused as `float`, `loop`, `mutation`, `type`, an `Async effect`, and two
+  outer functions that pass a callback as a value.
 - **[transformers.js](https://github.com/huggingface/transformers.js) at
   236636f:** 6 of 1,821 functions lifted, 72 Node vectors, all kernel-checked.
   None of the 1,529 functions of `packages/transformers/src` lifts; 6 of the

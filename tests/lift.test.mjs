@@ -25,10 +25,20 @@ test('every theorem the lift states is named by UJ-09', () => {
 test('what the lift does not read is refused by name, never guessed', () => {
   assert.equal(row('mean').reason, 'float');
   assert.equal(row('triangle').reason, 'loop');
-  assert.equal(row('first').reason, 'array');
-  assert.equal(row('untyped').reason, 'untyped');
+  assert.equal(row('close').reason, 'mutation');
+  assert.equal(row('same').reason, 'type');
   assert.equal(row('load').kind, 'effect');
   for (const name of ['clamp', 'safeIndex', 'distance', 'parity', 'pluralize', 'isSpecialToken', 'tokenLabel', 'Padding.needed']) assert.equal(row(name).kind, 'lifted');
+});
+
+test('a value the checker gives no one type is a JsValue, read as JavaScript reads it', () => {
+  for (const name of ['displayName', 'first', 'untyped', 'summary', 'kind', 'orders']) assert.equal(row(name).kind, 'lifted', `${name}: ${row(name).detail}`);
+  const at = (name) => fns.find((f) => f.name === name);
+  // The sampler reaches what each body reads: a token with and without a name, an empty list and a closed one.
+  const inputs = (name) => at(name).vectors.map(([args]) => JSON.stringify(args));
+  assert.ok(inputs('displayName').some((a) => a.includes('"name"')) && inputs('displayName').some((a) => !a.includes('"name"')));
+  assert.ok(inputs('summary').some((a) => a === '[[]]') && inputs('summary').some((a) => a.includes('</s>')));
+  assert.ok(new Set(at('kind').vectors.map(([, r]) => r)).size >= 5);
 });
 
 test('a lifted function is run outside its module, in a realm with no host', () => {
