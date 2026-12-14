@@ -1,0 +1,74 @@
+# Retains the existing prism.project SDK pin and documented product checks.
+# This workflow has no publishing steps, credentials or deployment authority.
+name: native qualification
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: native-qualification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  qualify:
+    name: pinned Prism and JavaScript qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '22'
+      - name: Verify tested revision and SDK pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fx 'prism-code = "0.11.14"' prism.project
+      - name: Install the locked JavaScript dependency
+        run: npm ci --ignore-scripts
+      - name: Regenerate model from authoritative sources
+        run: node src/uorj/cli.mjs model
+      - name: Test the JavaScript implementation and model parity
+        run: npm test
+      - name: Build and replay the registered acceptance vectors
+        run: npx --yes prism-code@0.11.14 build
+      - name: Check the model and policy through the existing SDK
+        run: npx --yes prism-code@0.11.14 check
+      - name: Refuse generated source drift
+        run: git diff --exit-code -- .
+      - name: Demonstrate native iteration gate rejects a planted defect
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=app/src/JsValue.lex.tex
+          saved="$(mktemp)"
+          log="$(mktemp)"
+          cp "$file" "$saved"
+          trap 'cp "$saved" "$file"; rm -f "$saved" "$log"' EXIT
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/JsValue.lex.tex")
+          text = p.read_bytes()
+          needle = b"((56320 <=? d) && (d <? 57344))"
+          assert text.count(needle) == 1, "unique plant site required"
+          p.write_bytes(text.replace(needle, b"false"))
+          PY
+          if npx --yes prism-code@0.11.14 check --json >"$log" 2>&1; then
+            cat "$log"
+            echo "Defect escaped native proof gate" >&2
+            exit 1
+          fi
+          cat "$log"
+          grep -F 'proof.rejected' "$log"
+          grep -F 'a_string_iterates_by_code_point' "$log"
+          grep -F 'iteration_preserves_isolated_surrogates_and_pairs' "$log"
+          cp "$saved" "$file"
+          cmp "$saved" "$file"
+          npx --yes prism-code@0.11.14 check
+          git diff --exit-code -- .

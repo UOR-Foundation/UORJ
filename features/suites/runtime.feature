@@ -9,3 +9,11 @@ Feature: runtime
     When prism-code check has Lean's kernel prove JsNum.remainder_takes_the_sign_of_the_dividend
     Then -7 % 3 is -1 and 7 % -3 is 1, as Node answers
     And every other UJ-10 theorem states Node's answer for its case
+
+  @UJ-11 @build
+  Scenario: Dynamically typed JsValue operations agree with Node on registered examples
+    Given the JsValue model generated from model/jsvalue.mjs
+    When prism-code check proves the UJ-11 theorems within their declared axioms
+    Then string iteration combines valid surrogate pairs and preserves isolated surrogates
+    And empty string iteration yields an empty array
+    And the registered truthiness, typeof, indexing, arithmetic, string conversion, equality and ordering examples agree with their Node semantics

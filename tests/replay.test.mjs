@@ -40,3 +40,16 @@ test('a planted defect in a dynamic-value lift is refused by its own vectors', (
   const failed = theorems.filter((t) => r.holds(t) !== true);
   assert.ok(failed.length >= 2, `${failed.length} of ${theorems.length} refused`);
 });
+
+test('surrogate iteration vectors reject splitting valid pairs', () => {
+  const r = new Replay();
+  r.load('JsNum', read('JsNum'));
+  r.load('JsStr', read('JsStr'));
+  const original = read('JsValue');
+  const from = '((56320 <=? d) && (d <? 57344))';
+  assert.equal(original.split(from).length, 2, 'unique plant site');
+  const theorems = r.load('JsValue', original.replace(from, 'false'));
+  const failed = theorems.filter((t) => r.holds(t) !== true).map((t) => t.name);
+  assert.ok(failed.includes('JsValue.a_string_iterates_by_code_point'), String(failed));
+  assert.ok(failed.includes('JsValue.iteration_preserves_isolated_surrogates_and_pairs'), String(failed));
+});
