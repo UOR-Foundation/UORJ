@@ -7,6 +7,10 @@
 
 A JavaScript reviewer needs to distinguish modeled behavior, runtime-dependent semantics, and effects the model refuses.
 
+[Try it](#try-it) · [What it contains](#what-it-contains) · [The route table](#the-route-table) · [The lift](#the-lift) · [Prism template](#prism-template) · [Repository layout](#repository-layout)
+
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT) [![Verification scope](https://img.shields.io/badge/evidence-verification-718096)](VERIFICATION.md)
+
 Understand what your JavaScript does, and what has actually been checked.
 
 UORJ is to JavaScript and TypeScript what
@@ -34,21 +38,17 @@ JavaScript project and turns it into a source-linked
 > (at most 2^53 - 1 in size); each lifted row that computes with numbers says
 > so in `frontier.toml`.
 
-[Try it](#try-it) · [What it contains](#what-it-contains) · [The route table](#the-route-table) · [The lift](#the-lift) · [Prism template](#prism-template) · [Repository layout](#repository-layout)
+## Evaluate the route-only path
 
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT) [![Verification scope](https://img.shields.io/badge/evidence-verification-718096)](VERIFICATION.md)
-
-## Try it
-
-From a source checkout, first exercise the route-only path (Node 22 or later):
+From a source checkout (Node 22 or later):
 
 ```sh
 node --test tests/routes.test.mjs
 ```
 
-Expected: three passing route parity tests. Observed on Node 24, without the TypeScript dependency. Full lift and kernel qualification NOT_RUN.
+Expected: three passing route parity tests. The governance pilot tested this source revision with Node 22 and passed all 13 JavaScript tests, including route parity. The pinned SDK failed on three product-side defects, tracked in [#5](https://github.com/UOR-Foundation/UORJ/issues/5); the repair is separately qualified. No complete current product or release claim is inferred from the JavaScript tests.
 
-The following full workflow is source-checkout guidance, not a published-package or proof receipt:
+## Try it
 
 ```sh
 npm ci                                      # Node 22 or later; one dependency, typescript 5.9.3
@@ -113,9 +113,11 @@ and Node's answer decides.
 
 Measured, not claimed:
 
-- **This repository's `model/first.js`:** 8 of 13 functions lifted, 96 Node
-  vectors, all kernel-checked. The other five are refused as `float`, `loop`,
-  `array`, `untyped` and an `Async effect`.
+- **This repository's `model/first.js`:** 16 of 23 functions lifted, 215 Node
+  vectors, each replayed in Node against the lifted definitions; not yet
+  kernel-checked since values and nested functions were added. The other seven
+  are refused as `float`, `loop`, `mutation`, `type`, an `Async effect`, and two
+  outer functions that pass a callback as a value.
 - **[transformers.js](https://github.com/huggingface/transformers.js) at
   236636f:** 6 of 1,821 functions lifted, 72 Node vectors, all kernel-checked.
   None of the 1,529 functions of `packages/transformers/src` lifts; 6 of the

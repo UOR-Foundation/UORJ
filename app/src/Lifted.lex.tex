@@ -4,6 +4,7 @@
 \useglossary{prism.arch@1.0.0}
 \importmodule{JsNum}
 \importmodule{JsStr}
+\importmodule{JsValue}
 \title{Text application model}
 \begin{semanticmodule}
 definition{
@@ -105,6 +106,109 @@ theorem{
   name: v_js_first_js_Padding_needed_12,
   parameters: [],
   statement: ((JsNum::eq (js_first_js_Padding_needed (JsNum::litNeg 2) (JsNum::litNeg 2)) (JsNum::lit 0)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_anyOver_locals_some_callback,
+  parameters: [p_limit : JsNum::Value, p_value : JsNum::Value],
+  result: Bool,
+  body: (JsNum::lt p_limit p_value)
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_1,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 3) (JsNum::lit 3)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_2,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 2) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_3,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 3) (JsNum::lit 2)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_4,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 0) (JsNum::lit 0)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_5,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::litNeg 1) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_6,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 2) (JsNum::litNeg 1)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_7,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 1) (JsNum::lit 3)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_8,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 1) (JsNum::litNeg 1)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_9,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 1) (JsNum::lit 2)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_10,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 0) (JsNum::lit 1)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_11,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::litNeg 1) (JsNum::litNeg 2)) = false),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_anyOver_locals_some_callback_12,
+  parameters: [],
+  statement: ((js_first_js_anyOver_locals_some_callback (JsNum::lit 0) (JsNum::litNeg 1)) = false),
   proof: decide{},
   axioms: []
 }
@@ -213,6 +317,141 @@ theorem{
 }
 
 definition{
+  name: js_first_js_displayName,
+  parameters: [p_token : JsValue::Value],
+  result: (List Nat),
+  body: (JsValue::asStr (if (JsValue::isNullish (JsValue::prop p_token (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))))) then (JsValue::ofStr (JsStr::concat (cons 35 (nil Nat)) (JsStr::concat (JsStr::ofNum (JsValue::asNum (JsValue::prop p_token (cons 105 (cons 100 (nil Nat)))))) (nil Nat)))) else (JsValue::prop p_token (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))))))
+}
+
+theorem{
+  name: v_js_first_js_displayName_1,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::undef) (ctor JsValue::Value.ObjEnd)))) (cons 35 (cons 51 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_2,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::undef) (ctor JsValue::Value.ObjEnd)))) (cons 35 (cons 50 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_3,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::lit 0)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::undef) (ctor JsValue::Value.ObjEnd)))) (cons 35 (cons 48 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_4,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 9 (nil Nat))) (ctor JsValue::Value.ObjEnd)))) (cons 9 (nil Nat))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_5,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::litNeg 1)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::undef) (ctor JsValue::Value.ObjEnd)))) (cons 35 (cons 45 (cons 49 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_6,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::undef) (ctor JsValue::Value.ObjEnd)))) (cons 35 (cons 49 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_7,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::litNeg 2)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::undef) (ctor JsValue::Value.ObjEnd)))) (cons 35 (cons 45 (cons 50 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_8,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::litNeg 2)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor JsValue::Value.ObjEnd)))) (cons 97 (cons 98 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_9,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::lit 0)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor JsValue::Value.ObjEnd)))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_10,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::litNeg 1)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 65279 (cons 120 (nil Nat)))) (ctor JsValue::Value.ObjEnd)))) (cons 65279 (cons 120 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_11,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::litNeg 1)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 97 (cons 46 (cons 98 (nil Nat))))) (ctor JsValue::Value.ObjEnd)))) (cons 97 (cons 46 (cons 98 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_12,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::litNeg 2)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat)))))))))) (ctor JsValue::Value.ObjEnd)))) (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat)))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_13,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::litNeg 1)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 49 (cons 48 (nil Nat)))) (ctor JsValue::Value.ObjEnd)))) (cons 49 (cons 48 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_14,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 97 (cons 46 (cons 98 (nil Nat))))) (ctor JsValue::Value.ObjEnd)))) (cons 97 (cons 46 (cons 98 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_15,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 233 (nil Nat))) (ctor JsValue::Value.ObjEnd)))) (cons 233 (nil Nat))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_displayName_16,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_displayName (ctor JsValue::Value.Entry (cons 105 (cons 100 (nil Nat))) (JsValue::ofNum (JsNum::lit 0)) (ctor JsValue::Value.Entry (cons 110 (cons 97 (cons 109 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 97 (cons 46 (cons 98 (nil Nat))))) (ctor JsValue::Value.ObjEnd)))) (cons 97 (cons 46 (cons 98 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
   name: js_first_js_distance,
   parameters: [p_a : JsNum::Value, p_b : JsNum::Value],
   result: JsNum::Value,
@@ -316,6 +555,141 @@ theorem{
 }
 
 definition{
+  name: js_first_js_first,
+  parameters: [p_values : JsValue::Value],
+  result: JsValue::Value,
+  body: (JsValue::subscript p_values (JsValue::ofNum (JsNum::lit 0)))
+}
+
+theorem{
+  name: v_js_first_js_first_1,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Nil)) (JsValue::undef)) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_2,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Nil))) (JsValue::ofNum (JsNum::lit 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_3,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 12)) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::lit 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_4,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Nil))) (JsValue::ofNum (JsNum::lit 3))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_5,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 13)) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::lit 3))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_6,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 13)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 23)) (ctor JsValue::Value.Nil))))) (JsValue::ofNum (JsNum::lit 3))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_7,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 2)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::litNeg 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_8,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 2)) (ctor JsValue::Value.Nil))) (JsValue::ofNum (JsNum::litNeg 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_9,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 1)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 0)) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::litNeg 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_10,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 2)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 0)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Nil))))) (JsValue::ofNum (JsNum::litNeg 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_11,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 1)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::litNeg 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_12,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Nil))))) (JsValue::ofNum (JsNum::lit 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_13,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 2)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 1)) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::litNeg 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_14,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::lit 3))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_15,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 2)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 2)) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::litNeg 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_first_16,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_first (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::litNeg 1)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::litNeg 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
   name: js_first_js_isSpecialToken,
   parameters: [p_name : (List Nat)],
   result: Bool,
@@ -414,6 +788,379 @@ theorem{
   name: v_js_first_js_isSpecialToken_12,
   parameters: [],
   statement: ((js_first_js_isSpecialToken (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat)))))))))) = false),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_kind,
+  parameters: [p_value : JsValue::Value],
+  result: (List Nat),
+  body: (if (JsValue::strictEq p_value (JsValue::null)) then (cons 110 (cons 117 (cons 108 (cons 108 (nil Nat))))) else (if (JsValue::isArray p_value) then (cons 108 (cons 105 (cons 115 (cons 116 (nil Nat))))) else (JsValue::typeOf p_value)))
+}
+
+theorem{
+  name: v_js_first_js_kind_1,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::ofNum (JsNum::lit 4))) (cons 110 (cons 117 (cons 109 (cons 98 (cons 101 (cons 114 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_2,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::ofNum (JsNum::lit 3))) (cons 110 (cons 117 (cons 109 (cons 98 (cons 101 (cons 114 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_3,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::ofNum (JsNum::lit 1))) (cons 110 (cons 117 (cons 109 (cons 98 (cons 101 (cons 114 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_4,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::undef)) (cons 117 (cons 110 (cons 100 (cons 101 (cons 102 (cons 105 (cons 110 (cons 101 (cons 100 (nil Nat))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_5,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::null)) (cons 110 (cons 117 (cons 108 (cons 108 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_6,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::ofStr (nil Nat))) (cons 115 (cons 116 (cons 114 (cons 105 (cons 110 (cons 103 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_7,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (ctor JsValue::Value.Nil)) (cons 108 (cons 105 (cons 115 (cons 116 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_8,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (ctor JsValue::Value.ObjEnd)) (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_9,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::ofStr (cons 97 (nil Nat)))) (cons 115 (cons 116 (cons 114 (cons 105 (cons 110 (cons 103 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_10,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Nil)))) (cons 108 (cons 105 (cons 115 (cons 116 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_11,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (ctor JsValue::Value.Cons (JsValue::ofStr (cons 97 (nil Nat))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 98 (nil Nat))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 97 (nil Nat))) (ctor JsValue::Value.Nil))))) (cons 108 (cons 105 (cons 115 (cons 116 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_12,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::ofBool true)) (cons 98 (cons 111 (cons 111 (cons 108 (cons 101 (cons 97 (cons 110 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_13,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::ofNum (JsNum::litNeg 1))) (cons 110 (cons 117 (cons 109 (cons 98 (cons 101 (cons 114 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_14,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 4)) (ctor JsValue::Value.Nil)))) (cons 108 (cons 105 (cons 115 (cons 116 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_15,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (ctor JsValue::Value.Cons (JsValue::ofStr (cons 110 (cons 117 (cons 108 (cons 108 (cons 120 (nil Nat))))))) (ctor JsValue::Value.Nil))) (cons 108 (cons 105 (cons 115 (cons 116 (nil Nat)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_kind_16,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_kind (JsValue::ofBool false)) (cons 98 (cons 111 (cons 111 (cons 108 (cons 101 (cons 97 (cons 110 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_labels_locals_map_callback,
+  parameters: [p_word : (List Nat)],
+  result: (List Nat),
+  body: (if (JsNum::lt (JsNum::lit 3) (JsStr::len p_word)) then (JsStr::trim p_word) else (JsStr::concat (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (nil Nat))))))) (JsStr::concat p_word (nil Nat))))
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_1,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 97 (cons 98 (nil Nat)))) (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (cons 97 (cons 98 (nil Nat)))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_2,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 115 (cons 49 (nil Nat)))) (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (cons 115 (cons 49 (nil Nat)))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_3,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (nil Nat)) (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (nil Nat)))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_4,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat)))))))))) (cons 72 (cons 105 (cons 32 (cons 116 (cons 104 (cons 101 (cons 114 (cons 101 (nil Nat)))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_5,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 32 (cons 97 (cons 32 (nil Nat))))) (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (cons 32 (cons 97 (cons 32 (nil Nat))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_6,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 106 (cons 115 (cons 111 (cons 110 (nil Nat))))))))))) (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 106 (cons 115 (cons 111 (cons 110 (nil Nat))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_7,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 65 (nil Nat))) (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (cons 65 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_8,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_9,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 98 (nil Nat))) (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (cons 98 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_10,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 55357 (cons 56832 (nil Nat)))) (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (cons 55357 (cons 56832 (nil Nat)))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_11,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 97 (nil Nat))) (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (cons 97 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_labels_locals_map_callback_12,
+  parameters: [],
+  statement: ((JsStr::eq (js_first_js_labels_locals_map_callback (cons 49 (cons 48 (nil Nat)))) (cons 115 (cons 104 (cons 111 (cons 114 (cons 116 (cons 58 (cons 49 (cons 48 (nil Nat)))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_orders,
+  parameters: [p_a : JsValue::Value, p_b : JsValue::Value],
+  result: JsValue::Value,
+  body: (ctor JsValue::Value.Cons (JsValue::ofBool (JsValue::lt p_a p_b)) (ctor JsValue::Value.Cons (JsValue::ofBool (JsValue::le p_a p_b)) (ctor JsValue::Value.Cons (JsValue::ofBool (JsValue::lt p_b p_a)) (ctor JsValue::Value.Cons (JsValue::ofBool (JsValue::le p_b p_a)) (ctor JsValue::Value.Nil)))))
+}
+
+theorem{
+  name: v_js_first_js_orders_1,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofNum (JsNum::lit 4)) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_2,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofNum (JsNum::lit 3)) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_3,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofNum (JsNum::lit 4)) (JsValue::ofNum (JsNum::lit 3))) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_4,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofNum (JsNum::lit 1)) (JsValue::ofNum (JsNum::lit 1))) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_5,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::undef) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_6,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::null) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_7,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofStr (nil Nat)) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_8,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (ctor JsValue::Value.Nil) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_9,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (ctor JsValue::Value.ObjEnd) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_10,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofStr (cons 97 (nil Nat))) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_11,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Nil))) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_12,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (ctor JsValue::Value.Cons (JsValue::ofStr (cons 97 (nil Nat))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 98 (nil Nat))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 97 (nil Nat))) (ctor JsValue::Value.Nil)))) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_13,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofBool true) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_14,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofNum (JsNum::litNeg 1)) (JsValue::ofNum (JsNum::lit 4))) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_15,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofNum (JsNum::lit 4)) (JsValue::undef)) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Nil)))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_orders_16,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_orders (JsValue::ofNum (JsNum::lit 4)) (JsValue::null)) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool false) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Cons (JsValue::ofBool true) (ctor JsValue::Value.Nil)))))) = true),
   proof: decide{},
   axioms: []
 }
@@ -728,6 +1475,141 @@ theorem{
 }
 
 definition{
+  name: js_first_js_summary,
+  parameters: [p_tokens : JsValue::Value],
+  result: JsValue::Value,
+  body: (let l1_out : JsValue::Value := (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsValue::asNum (JsValue::prop p_tokens (cons 108 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat)))))))))) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool (JsValue::includes p_tokens (JsValue::ofStr (cons 60 (cons 47 (cons 115 (cons 62 (nil Nat)))))))) (ctor JsValue::Value.ObjEnd))); (if (JsNum::eq (JsValue::asNum (JsValue::prop p_tokens (cons 108 (cons 101 (cons 110 (cons 103 (cons 116 (cons 104 (nil Nat))))))))) (JsNum::lit 0)) then (let l2_out : JsValue::Value := (JsValue::put l1_out (cons 110 (cons 111 (cons 116 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 101 (cons 109 (cons 112 (cons 116 (cons 121 (nil Nat)))))))); l2_out) else l1_out))
+}
+
+theorem{
+  name: v_js_first_js_summary_1,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Nil)) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 0)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.Entry (cons 110 (cons 111 (cons 116 (cons 101 (nil Nat))))) (JsValue::ofStr (cons 101 (cons 109 (cons 112 (cons 116 (cons 121 (nil Nat))))))) (ctor JsValue::Value.ObjEnd))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_2,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 115 (cons 49 (nil Nat)))) (ctor JsValue::Value.Nil))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_3,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 115 (cons 49 (nil Nat)))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 115 (cons 49 (cons 49 (nil Nat))))) (ctor JsValue::Value.Nil)))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_4,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 60 (cons 47 (cons 115 (cons 62 (nil Nat)))))) (ctor JsValue::Value.Nil))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool true) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_5,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 60 (cons 47 (cons 115 (cons 62 (nil Nat)))))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 60 (cons 47 (cons 115 (cons 62 (cons 49 (nil Nat))))))) (ctor JsValue::Value.Nil)))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool true) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_6,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 60 (cons 47 (cons 115 (cons 62 (nil Nat)))))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 60 (cons 47 (cons 115 (cons 62 (cons 49 (nil Nat))))))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 60 (cons 47 (cons 115 (cons 62 (cons 50 (nil Nat))))))) (ctor JsValue::Value.Nil))))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool true) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_7,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 55357 (cons 56832 (nil Nat)))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 101 (cons 109 (cons 112 (cons 116 (cons 121 (nil Nat))))))) (ctor JsValue::Value.Nil)))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_8,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 120 (cons 101 (cons 109 (cons 112 (cons 116 (cons 121 (nil Nat)))))))) (ctor JsValue::Value.Nil)))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_9,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 65279 (cons 120 (nil Nat)))) (ctor JsValue::Value.Cons (JsValue::ofStr (nil Nat)) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 97 (cons 98 (nil Nat)))) (ctor JsValue::Value.Nil))))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_10,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 233 (nil Nat))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 101 (cons 109 (cons 112 (cons 116 (cons 121 (nil Nat))))))) (ctor JsValue::Value.Nil)))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_11,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 120 (cons 101 (cons 109 (cons 112 (cons 116 (cons 121 (nil Nat)))))))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 98 (nil Nat))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 233 (nil Nat))) (ctor JsValue::Value.Nil))))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_12,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 100 (cons 97 (cons 116 (cons 97 (cons 46 (cons 106 (cons 115 (cons 111 (cons 110 (nil Nat))))))))))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 120 (cons 60 (cons 47 (cons 115 (cons 62 (nil Nat))))))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 55357 (cons 56832 (nil Nat)))) (ctor JsValue::Value.Nil))))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 3)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_13,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 32 (cons 97 (cons 32 (nil Nat))))) (ctor JsValue::Value.Cons (JsValue::ofStr (nil Nat)) (ctor JsValue::Value.Nil)))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_14,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 49 (cons 48 (nil Nat)))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 97 (nil Nat))) (ctor JsValue::Value.Nil)))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_15,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 101 (cons 109 (cons 112 (cons 116 (cons 121 (nil Nat))))))) (ctor JsValue::Value.Nil))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_summary_16,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_summary (ctor JsValue::Value.Cons (JsValue::ofStr (cons 120 (cons 60 (cons 47 (cons 115 (cons 62 (nil Nat))))))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 120 (cons 101 (cons 109 (cons 112 (cons 116 (cons 121 (nil Nat)))))))) (ctor JsValue::Value.Nil)))) (ctor JsValue::Value.Entry (cons 115 (cons 105 (cons 122 (cons 101 (nil Nat))))) (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Entry (cons 99 (cons 108 (cons 111 (cons 115 (cons 101 (cons 100 (nil Nat))))))) (JsValue::ofBool false) (ctor JsValue::Value.ObjEnd)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
   name: js_first_js_tokenLabel,
   parameters: [p_name : (List Nat), p_index : JsNum::Value],
   result: (List Nat),
@@ -826,6 +1708,133 @@ theorem{
   name: v_js_first_js_tokenLabel_12,
   parameters: [],
   statement: ((JsStr::eq (js_first_js_tokenLabel (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat)))))) (JsNum::lit 2)) (cons 50 (cons 32 (cons 116 (cons 111 (cons 107 (cons 101 (cons 110 (cons 115 (cons 58 (cons 32 (cons 104 (cons 101 (cons 108 (cons 108 (cons 111 (nil Nat))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+definition{
+  name: js_first_js_untyped,
+  parameters: [p_x : JsValue::Value],
+  result: JsValue::Value,
+  body: (JsValue::add p_x (JsValue::ofNum (JsNum::lit 1)))
+}
+
+theorem{
+  name: v_js_first_js_untyped_1,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofNum (JsNum::lit 4))) (JsValue::ofNum (JsNum::lit 5))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_2,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofNum (JsNum::lit 3))) (JsValue::ofNum (JsNum::lit 4))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_3,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofNum (JsNum::lit 1))) (JsValue::ofNum (JsNum::lit 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_4,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::null)) (JsValue::ofNum (JsNum::lit 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_5,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofStr (nil Nat))) (JsValue::ofStr (cons 49 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_6,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (ctor JsValue::Value.Nil)) (JsValue::ofStr (cons 49 (nil Nat)))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_7,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (ctor JsValue::Value.ObjEnd)) (JsValue::ofStr (cons 91 (cons 111 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (cons 32 (cons 79 (cons 98 (cons 106 (cons 101 (cons 99 (cons 116 (cons 93 (cons 49 (nil Nat))))))))))))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_8,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofStr (cons 97 (nil Nat)))) (JsValue::ofStr (cons 97 (cons 49 (nil Nat))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_9,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 1)) (ctor JsValue::Value.Cons (JsValue::ofNum (JsNum::lit 2)) (ctor JsValue::Value.Nil)))) (JsValue::ofStr (cons 49 (cons 44 (cons 50 (cons 49 (nil Nat))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_10,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (ctor JsValue::Value.Cons (JsValue::ofStr (cons 97 (nil Nat))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 98 (nil Nat))) (ctor JsValue::Value.Cons (JsValue::ofStr (cons 97 (nil Nat))) (ctor JsValue::Value.Nil))))) (JsValue::ofStr (cons 97 (cons 44 (cons 98 (cons 44 (cons 97 (cons 49 (nil Nat))))))))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_11,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofBool true)) (JsValue::ofNum (JsNum::lit 2))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_12,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofNum (JsNum::litNeg 1))) (JsValue::ofNum (JsNum::lit 0))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_13,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofNum (JsNum::litNeg 2))) (JsValue::ofNum (JsNum::litNeg 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_14,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofBool false)) (JsValue::ofNum (JsNum::lit 1))) = true),
+  proof: decide{},
+  axioms: []
+}
+
+theorem{
+  name: v_js_first_js_untyped_15,
+  parameters: [],
+  statement: ((JsValue::same (js_first_js_untyped (JsValue::ofNum (JsNum::lit 2))) (JsValue::ofNum (JsNum::lit 3))) = true),
   proof: decide{},
   axioms: []
 }

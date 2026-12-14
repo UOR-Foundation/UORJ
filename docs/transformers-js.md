@@ -212,3 +212,38 @@ This measurement also found a defect in UORJ: an import through a `tsconfig`
 path alias (`@utils/core`) was counted as a foreign package, 63 functions of
 the tokenizer. A bare import is now foreign only when the nearest
 `package.json` declares it.
+
+## Values of no one type, and nested functions
+
+Two layers were added after the measurement above. A value the checker gives
+no one type (an `unknown`, a union, an array, a plain object, `null` or
+`undefined`) is now a `JsValue::Value`: an inductive with JavaScript's own
+truthiness, `typeof`, key order, `join`, `+`, `<` and `<=`. A nested function or
+callback is lifted on its own, with the outer names it reads as leading
+parameters; one that writes an outer name, or calls a function of its
+enclosing scope, is still refused.
+
+Every lift is now replayed in Node against its own vectors before the kernel
+sees it (`src/uorj/replay.mjs`). A function whose definition answers otherwise
+than the original is residue with reason `replay`. Replay found three defects
+of mine while this was built: an unbalanced parenthesis in `JsValue.textF`, a
+doubly parenthesized term, and `a >= b` written as `a <= b` for values of no
+one type.
+
+| Tree | Functions | Lifted before | Lifted now | Vectors |
+| --- | ---: | ---: | ---: | ---: |
+| `transformers/src` | 1,529 | 0 | 136 | 1,768 |
+| `transformers-structured-output/src` | 292 | 6 | 32 | 451 |
+| `@huggingface/tokenizers` | 226 | 2 | 14 | 155 |
+| `@huggingface/jinja` | 258 | 4 | 6 | 72 |
+
+These are replayed against Node, not kernel-checked: free memory stayed under
+the 6 GB floor this machine sets for Lean's kernel. Output past 500 KB is cut
+into `Lifted2`, `Lifted3` and so on, between source files.
+
+What stops the rest, summed over these four trees and three of holohub's:
+1,534 functions are callbacks whose outer function passes them as a value
+(`map`, `filter`, `some`), 620 read or build class state, 184 call a name the
+lift does not read, and 116 take an instance or an object with methods. The
+next layer is therefore the array methods that take a callback, then class
+state as records.

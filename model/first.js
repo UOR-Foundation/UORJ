@@ -83,6 +83,70 @@ export class Padding {
     }
 }
 
+// ---- values the checker gives no one type: a JsValue each
+
+/**
+ * The display name of a token record, or its id when it has none.
+ * @param {{ id: number, name?: string }} token
+ */
+export function displayName(token) {
+    return token.name ?? `#${token.id}`;
+}
+
+/**
+ * The first element, or undefined for an empty list.
+ * @param {number[]} values
+ */
+export function first(values) {
+    return values[0];
+}
+
+export function untyped(x) {
+    return x + 1;
+}
+
+/**
+ * A summary of a token list: its size and whether it holds the end-of-text marker.
+ * @param {string[]} tokens
+ */
+export function summary(tokens) {
+    const out = { size: tokens.length, closed: tokens.includes('</s>') };
+    if (tokens.length === 0) out.note = 'empty';
+    return out;
+}
+
+/**
+ * Orders of values of no one type, each as JavaScript compares them: text, numbers, or false for NaN.
+ * @param {unknown} a
+ * @param {unknown} b
+ */
+export function orders(a, b) {
+    return [a < b, a <= b, a > b, a >= b];
+}
+
+/** @param {unknown} value */
+export function kind(value) {
+    if (value === null) return 'null';
+    if (Array.isArray(value)) return 'list';
+    return typeof value;
+}
+
+// ---- nested functions: each callback lifted on its own, the outer names it reads as parameters
+
+/**
+ * Whether any value passes the limit. The callback is lifted; the outer function, which passes it to some, is not yet.
+ * @param {number} limit
+ * @param {number[]} values
+ */
+export function anyOver(limit, values) {
+    return values.some((value) => value > limit);
+}
+
+/** @param {string[]} words */
+export function labels(words) {
+    return words.map((word) => (word.length > 3 ? word.trim() : `short:${word}`));
+}
+
 // ---- refused, each by its own cause
 
 /**
@@ -103,14 +167,20 @@ export function triangle(n) {
 }
 
 /**
- * @param {number[]} values
+ * Pushes to the caller's own list: a change the caller sees, which a function of its arguments does not hold.
+ * @param {string[]} tokens
  */
-export function first(values) {
-    return values[0];
+export function close(tokens) {
+    tokens.push('</s>');
+    return tokens.length;
 }
 
-export function untyped(x) {
-    return x + 1;
+/**
+ * @param {unknown} a
+ * @param {unknown} b
+ */
+export function same(a, b) {
+    return a == b;
 }
 
 /**
